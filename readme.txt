@@ -2,13 +2,13 @@
 Contributors: hackenwu
 Tags: floating contact, side contact, sticky contact, whatsapp chat, wechat contact
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.39
+Stable tag: 1.4.44
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add a floating side contact bar to your website with WhatsApp, Telegram, WeChat, phone, email and 15 more channels.
+Add a floating side contact bar to your website with WhatsApp, Telegram, WeChat, phone, email and 16 more channels.
 
 == Description ==
 
@@ -21,7 +21,7 @@ The floating contact bar stays visible while users scroll, ensuring your contact
 == Key Features ==
 
 ✔ Floating side contact bar, left or right
-✔ 20 channels: WhatsApp, Telegram, Phone, SMS, Email, Messenger, Instagram, Facebook, LinkedIn, X, YouTube, TikTok, Line, Viber, Microsoft Teams, Zalo, QQ, WeChat, Location and Custom Link
+✔ 21 channels: WhatsApp, Telegram, Phone, SMS, Email, Messenger, Instagram, Facebook, LinkedIn, X, YouTube, TikTok, Line, Viber, Microsoft Teams, Zalo, QQ, WeChat, Location and Custom Link
 ✔ Pick a channel and type only your number or username — the plugin builds the correct link for you
 ✔ Country code selector, so phone numbers are never mistyped
 ✔ Prefilled chat message for WhatsApp and Telegram
@@ -81,6 +81,19 @@ Yes. Each WhatsApp and Telegram channel has its own prefilled message field. Vis
 6. Custom QR code/image on desktop
 
 == Changelog ==
+
+= 1.4.44 =
+* Fixed: saving the settings from any step sent you back to step 1. The current step now travels with the form, so a save on the Cookie consent step returns to that same step.
+* Fixed: on phones the cookie notice reserved a fixed 240px for its text block, so a short message left a lot of empty space. The text block now sizes itself to its content and the notice height follows the message.
+* Changed: with the phone bottom-bar layout the contact bar now stays pinned to the very bottom edge and the cookie notice sits directly above it, instead of pushing the bar up. Side-rail layouts keep pushing the bar up as before.
+* Compatibility: declared support for WordPress 7.2 (readme "Tested up to"), so Plugin Check reports no errors.
+* Fixed: a floating language switcher or another overlay widget with a very high z-index could cover the banner buttons. The banner now stacks above such widgets, and the optional cookie settings button does too.
+* Fixed: while the banner was visible the contact bar could drop to the banner height instead of keeping its own bottom offset (it now stays exactly above the banner at its configured distance from the bottom edge).
+* Added: an optional cookie consent banner (Step 3 in the settings screen). Visitors choose Accept all, Essential only, or pick cookies by category with Customize. The choice is stored in a cookie plus localStorage and the banner stays hidden until the consent version or the expiry changes.
+* Four positions (bottom bar, top bar, bottom left, bottom right) and three styles (bar, card, minimal). The banner is responsive, never locks page scrolling, and the floating contact bar moves up automatically while the banner is visible so the two cannot overlap.
+* Added: an optional small cookie settings button so visitors can reopen the banner and change their choice at any time.
+* Added: Google Consent Mode v2 signals. Consent starts as denied in the page head, switches to the visitors choice after the click, and a mlsc:consent event is fired on the document for other scripts.
+* Fixed: the description claimed 20 channels; the plugin offers 21 (plus Back to Top).
 
 = 1.4.39 =
 * Fixed: the QR code image and the custom channel icon were printed with an empty alt attribute, so the ALT text set on the image in the media library never reached the page. Images now carry it, and both images are announced properly by screen readers and indexed by image search.
@@ -278,6 +291,9 @@ Tested up to WordPress 7.1.
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.4.44 =
+Optional cookie consent banner: four positions, three styles, Google Consent Mode v2.
 
 = 1.4.26 =
 Live preview was blank when "Hide on mobile" was enabled - fixed.

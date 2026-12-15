@@ -3,7 +3,7 @@
 # This file is distributed under the GPL-2.0-or-later license.
 msgid ""
 msgstr ""
-"Project-Id-Version: Mloun Side Contact 1.4.39\n"
+"Project-Id-Version: Mloun Side Contact 1.4.44\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone/\n"
 "POT-Creation-Date: 2026-10-25 00:00+0800\n"
 "PO-Revision-Date: 2026-10-25 00:00+0800\n"
@@ -199,6 +199,54 @@ msgstr "回到顶部"
 #: mloun-side-contact.php
 msgid "Always sits at the bottom of the bar. Hidden until the visitor scrolls past 20% of the page, then it fades in; clicking it scrolls smoothly to the top and it hides again."
 msgstr "始终位于悬浮栏最下方。访客下滑超过页面 20% 后淡入显示；点击后平滑回到顶部，并自动隐藏。"
+
+#: mloun-side-contact.php
+msgid "We value your privacy"
+msgstr "我们重视您的隐私"
+
+#: mloun-side-contact.php
+msgid "We use cookies to improve your experience, analyse traffic and personalise content. You can accept all cookies or keep only the essential ones."
+msgstr "我们使用 Cookie 来改善您的浏览体验、分析网站流量并个性化内容。您可以接受全部 Cookie，或仅保留必要 Cookie。"
+
+#: mloun-side-contact.php
+msgid "Cookie Policy"
+msgstr "Cookie 政策"
+
+#: mloun-side-contact.php
+msgid "Accept all"
+msgstr "全部接受"
+
+#: mloun-side-contact.php
+msgid "Essential only"
+msgstr "仅必要"
+
+#: mloun-side-contact.php
+msgid "Customize"
+msgstr "自定义"
+
+#: mloun-side-contact.php
+msgid "Save choices"
+msgstr "保存选择"
+
+#: mloun-side-contact.php
+msgid "Strictly necessary"
+msgstr "严格必要"
+
+#: mloun-side-contact.php
+msgid "Analytics"
+msgstr "统计"
+
+#: mloun-side-contact.php
+msgid "Marketing"
+msgstr "营销"
+
+#: mloun-side-contact.php
+msgid "Cookie consent"
+msgstr "Cookie 同意"
+
+#: mloun-side-contact.php
+msgid "Cookie settings"
+msgstr "Cookie 设置"
 
 #: mloun-side-contact.php
 msgid "Mloun Side Contact"
@@ -731,6 +779,170 @@ msgstr "背景颜色"
 #: mloun-side-contact.php
 msgid "Back to channels"
 msgstr "返回频道选择"
+
+#: mloun-side-contact.php
+msgid "Cookie consent banner"
+msgstr "Cookie 同意条"
+
+#: mloun-side-contact.php
+msgid "Show a cookie consent banner with Accept all, Essential only and Customize. It has its own settings, so nothing here changes your contact bar."
+msgstr "显示 Cookie 同意条，访客可以选择「全部接受」「仅必要」或「自定义」。它使用独立的设置，这里的任何改动都不会影响您的悬浮联系条。"
+
+#: mloun-side-contact.php
+msgid "Enable Cookie Banner"
+msgstr "启用 Cookie 同意条"
+
+#: mloun-side-contact.php
+msgid "The banner starts hidden and is shown by script only to visitors who have not made a choice yet, or whose choice is older than the expiry below."
+msgstr "同意条默认隐藏，只有尚未做出选择、或选择时间已超过下方有效期的访客，才会由脚本显示。"
+
+#: mloun-side-contact.php
+msgid "Bottom bar"
+msgstr "底部条"
+
+#: mloun-side-contact.php
+msgid "Top bar"
+msgstr "顶部条"
+
+#: mloun-side-contact.php
+msgid "Bottom left"
+msgstr "左下角"
+
+#: mloun-side-contact.php
+msgid "Bottom right"
+msgstr "右下角"
+
+#: mloun-side-contact.php
+msgid "Style"
+msgstr "样式"
+
+#: mloun-side-contact.php
+msgid "Bar"
+msgstr "条形"
+
+#: mloun-side-contact.php
+msgid "Card"
+msgstr "卡片"
+
+#: mloun-side-contact.php
+msgid "Maximum Width (px)"
+msgstr "最大宽度（px）"
+
+#: mloun-side-contact.php
+msgid "Corner Radius (px)"
+msgstr "圆角半径（px）"
+
+#: mloun-side-contact.php
+msgid "Style changes the look: a full-width bar, a floating card, or a slim single-line notice. Position sets where it sits. Neither option locks page scrolling, and the contact bar moves up while the banner is visible."
+msgstr "样式决定外观：全宽横条、悬浮卡片、或单行极简提示；位置决定它贴在屏幕哪里。两种设置都不会锁定页面滚动，且同意条显示时悬浮联系条会自动上移避让。"
+
+#: mloun-side-contact.php
+msgid "Title"
+msgstr "标题"
+
+#: mloun-side-contact.php
+msgid "Policy Link Text"
+msgstr "政策链接文字"
+
+#: mloun-side-contact.php
+msgid "Message"
+msgstr "正文"
+
+#: mloun-side-contact.php
+msgid "Plain text shown next to the buttons. The policy link is added after it when a URL is filled in below."
+msgstr "按钮旁显示的纯文本。若下方填了网址，会在正文后面附上政策链接。"
+
+#: mloun-side-contact.php
+msgid "Privacy Policy URL"
+msgstr "隐私政策网址"
+
+#: mloun-side-contact.php
+msgid "Optional link to your cookie or privacy policy. Leave blank to hide the link."
+msgstr "可选的 Cookie / 隐私政策链接，留空则不显示链接。"
+
+#: mloun-side-contact.php
+msgid "Accept Button Text"
+msgstr "接受按钮文字"
+
+#: mloun-side-contact.php
+msgid "Reject Button Text"
+msgstr "拒绝按钮文字"
+
+#: mloun-side-contact.php
+msgid "Customize Button Text"
+msgstr "自定义按钮文字"
+
+#: mloun-side-contact.php
+msgid "Save Button Text"
+msgstr "保存按钮文字"
+
+#: mloun-side-contact.php
+msgid "Strictly Necessary Label"
+msgstr "严格必要标签"
+
+#: mloun-side-contact.php
+msgid "Analytics Label"
+msgstr "统计标签"
+
+#: mloun-side-contact.php
+msgid "Marketing Label"
+msgstr "营销标签"
+
+#: mloun-side-contact.php
+msgid "Text Color"
+msgstr "文字颜色"
+
+#: mloun-side-contact.php
+msgid "Link Color"
+msgstr "链接颜色"
+
+#: mloun-side-contact.php
+msgid "Accept Background"
+msgstr "接受按钮底色"
+
+#: mloun-side-contact.php
+msgid "Accept Text Color"
+msgstr "接受按钮文字色"
+
+#: mloun-side-contact.php
+msgid "Reject Background"
+msgstr "拒绝按钮底色"
+
+#: mloun-side-contact.php
+msgid "Reject Text Color"
+msgstr "拒绝按钮文字色"
+
+#: mloun-side-contact.php
+msgid "Consent Expiry (days)"
+msgstr "同意有效期（天）"
+
+#: mloun-side-contact.php
+msgid "Days the visitor choice is remembered before the banner is shown again."
+msgstr "访客的选择会被记住多少天，过期后再次显示同意条。"
+
+#: mloun-side-contact.php
+msgid "Consent Version"
+msgstr "同意版本号"
+
+#: mloun-side-contact.php
+msgid "Increase this number after changing the categories or the wording to ask every visitor for consent again."
+msgstr "修改分类或文案后把这个数字加 1，即可让所有访客重新选择一次。"
+
+#: mloun-side-contact.php
+msgid "Show a cookie settings button"
+msgstr "显示 Cookie 设置按钮"
+
+#: mloun-side-contact.php
+msgid "A small round button that lets visitors reopen the banner and change their choice. Hidden on phones so it cannot cover the bottom contact bar."
+msgstr "一个小圆按钮，访客可随时重新打开同意条修改选择。手机端自动隐藏，避免遮挡底部联系条。"
+
+#: mloun-side-contact.php
+msgid "Button Position"
+msgstr "按钮位置"
+
+#: mloun-side-contact.php
+msgid "Back to widget customization"
+msgstr "返回组件自定义"
 
 #: mloun-side-contact.php
 msgid "Save Settings"

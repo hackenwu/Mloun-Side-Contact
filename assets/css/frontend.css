@@ -850,3 +850,363 @@
     }
 }
 
+/* ==========================================================================
+   Cookie consent banner (1.4.40)
+   The markup is printed for every visit but stays hidden until frontend.js has
+   checked the stored choice, so any page cache can serve the same HTML safely.
+   ========================================================================== */
+
+.mlsc-cookie {
+    --mlsc-ck-bg: #ffffff;
+    --mlsc-ck-fg: #1f2937;
+    --mlsc-ck-link: #0F91E3;
+    --mlsc-ck-accept-bg: #0F91E3;
+    --mlsc-ck-accept-fg: #ffffff;
+    --mlsc-ck-reject-bg: #f3f4f6;
+    --mlsc-ck-reject-fg: #374151;
+    --mlsc-ck-radius: 12px;
+    --mlsc-ck-maxw: 480px;
+    position: fixed;
+    /* Above theme and plugin floating widgets (language switchers sit around 99995). */
+    z-index: 999999;
+    display: none;
+    box-sizing: border-box;
+    max-width: 100%;
+    background: var(--mlsc-ck-bg);
+    color: var(--mlsc-ck-fg);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.mlsc-cookie.mlsc-cookie-visible {
+    display: block;
+}
+
+.mlsc-cookie *,
+.mlsc-cookie *::before,
+.mlsc-cookie *::after {
+    box-sizing: border-box;
+}
+
+.mlsc-cookie-pos-bottom-bar,
+.mlsc-cookie-pos-top-bar {
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding: 14px 20px;
+}
+
+.mlsc-cookie-pos-bottom-bar {
+    bottom: 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.mlsc-cookie-pos-top-bar {
+    top: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.mlsc-cookie-pos-bottom-left,
+.mlsc-cookie-pos-bottom-right {
+    bottom: 16px;
+    width: calc(100% - 32px);
+    max-width: var(--mlsc-ck-maxw);
+    padding: 16px 18px;
+    border-radius: var(--mlsc-ck-radius);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+}
+
+.mlsc-cookie-pos-bottom-left {
+    left: 16px;
+}
+
+.mlsc-cookie-pos-bottom-right {
+    right: 16px;
+}
+
+/* Style presets: bar (plain strip), card (floating rounded panel), minimal (slim line). */
+.mlsc-cookie-style-card {
+    border-radius: var(--mlsc-ck-radius);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+    padding: 16px 18px;
+}
+
+.mlsc-cookie-pos-bottom-bar.mlsc-cookie-style-card {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+}
+
+.mlsc-cookie-pos-top-bar.mlsc-cookie-style-card {
+    left: 16px;
+    right: 16px;
+    top: 16px;
+    width: auto;
+}
+
+.mlsc-cookie-style-minimal {
+    padding: 10px 16px;
+    font-size: 13px;
+}
+
+.mlsc-cookie-style-minimal .mlsc-cookie-title {
+    display: none;
+}
+
+.mlsc-cookie-style-minimal .mlsc-cookie-body {
+    margin: 0;
+}
+
+.mlsc-cookie-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.mlsc-cookie-text {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.mlsc-cookie p {
+    margin: 0 0 4px;
+}
+
+.mlsc-cookie .mlsc-cookie-title {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.35;
+}
+
+.mlsc-cookie .mlsc-cookie-body {
+    margin: 0;
+    font-size: 13px;
+}
+
+.mlsc-cookie a.mlsc-cookie-link {
+    color: var(--mlsc-ck-link);
+    text-decoration: underline;
+}
+
+.mlsc-cookie-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Scoped under .mlsc-cookie and marked important on the geometry so theme button
+   rules (Elementor, Woodmart) cannot stretch or reposition the controls. */
+.mlsc-cookie .mlsc-cookie-btn {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    position: static !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    border: 1px solid transparent;
+    border-radius: 8px !important;
+    background: var(--mlsc-ck-reject-bg);
+    color: var(--mlsc-ck-reject-fg);
+    font-family: inherit;
+    font-size: 13px !important;
+    font-weight: 600;
+    line-height: 1 !important;
+    text-transform: none !important;
+    text-decoration: none !important;
+    letter-spacing: 0;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: none !important;
+}
+
+.mlsc-cookie .mlsc-cookie-btn.mlsc-cookie-accept {
+    background: var(--mlsc-ck-accept-bg);
+    color: var(--mlsc-ck-accept-fg);
+}
+
+.mlsc-cookie .mlsc-cookie-btn.mlsc-cookie-customize {
+    background: transparent;
+    color: var(--mlsc-ck-fg);
+    border-color: rgba(0, 0, 0, 0.18);
+}
+
+.mlsc-cookie .mlsc-cookie-btn:hover {
+    filter: brightness(0.95);
+}
+
+.mlsc-cookie .mlsc-cookie-btn:focus-visible {
+    outline: 2px solid var(--mlsc-ck-link);
+    outline-offset: 2px;
+}
+
+.mlsc-cookie-style-minimal .mlsc-cookie-btn {
+    background: transparent !important;
+    color: var(--mlsc-ck-link) !important;
+    text-decoration: underline !important;
+    border-color: transparent !important;
+    min-height: 30px !important;
+    padding: 0 6px !important;
+}
+
+.mlsc-cookie-prefs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.mlsc-cookie-prefs[hidden] {
+    display: none;
+}
+
+.mlsc-cookie .mlsc-cookie-pref {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.mlsc-cookie .mlsc-cookie-pref input {
+    margin: 0;
+}
+
+.mlsc-cookie .mlsc-cookie-prefs .mlsc-cookie-save {
+    margin-left: auto;
+}
+
+/* Small button that reopens the banner after a choice was made. */
+.mlsc-cookie-reopen {
+    position: fixed;
+    z-index: 999998;
+    left: auto;
+    bottom: 16px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0;
+    border-radius: 50% !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+}
+
+.mlsc-cookie-reopen[hidden] {
+    display: none !important;
+}
+
+.mlsc-cookie-reopen-bottom-left {
+    left: 16px;
+}
+
+.mlsc-cookie-reopen-bottom-right {
+    right: 16px;
+}
+
+/* Keep the contact bar above the banner while the banner is on screen.
+   frontend.js writes --mlsc-cookie-h (banner height) and --mlsc-cookie-bar-bottom
+   (the bar's own bottom offset) so the two never overlap. */
+html.mlsc-cookie-open .mlsc:not(.mlsc-centered) {
+    bottom: calc(var(--mlsc-cookie-bar-bottom, 0px) + var(--mlsc-cookie-h, 0px)) !important;
+}
+
+html.mlsc-cookie-open .mlsc.mlsc-centered {
+    transform: translateY(calc(-50% - var(--mlsc-cookie-h, 0px))) !important;
+}
+
+@media (max-width: 768px) {
+    .mlsc-cookie {
+        font-size: 13px;
+    }
+
+    .mlsc-cookie-pos-bottom-bar,
+    .mlsc-cookie-pos-top-bar {
+        padding: 12px 14px;
+    }
+
+    .mlsc-cookie-pos-bottom-bar.mlsc-cookie-style-card {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+    }
+
+    .mlsc-cookie-pos-top-bar.mlsc-cookie-style-card {
+        left: 10px;
+        right: 10px;
+        top: 10px;
+    }
+
+    .mlsc-cookie-pos-bottom-left,
+    .mlsc-cookie-pos-bottom-right {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+        max-width: none;
+    }
+
+    .mlsc-cookie-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    /* In a column flex box the 240px basis from the desktop rule would become a
+       fixed HEIGHT, so the text block has to size itself to its content. */
+    .mlsc-cookie-text {
+        flex: 0 0 auto;
+    }
+
+    /* Phone bottom-bar widget: the contact bar stays at the very bottom edge and
+       the notice sits directly above it (the JS adds mlsc-cookie-abovebar). */
+    html.mlsc-cookie-abovebar .mlsc-cookie:not(.mlsc-cookie-pos-top-bar) {
+        bottom: var(--mlsc-cookie-bar-h, 0px) !important;
+    }
+
+    .mlsc-cookie-actions {
+        width: 100%;
+    }
+
+    .mlsc-cookie-actions .mlsc-cookie-btn {
+        flex: 1 1 auto;
+    }
+
+    .mlsc-cookie-prefs {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .mlsc-cookie .mlsc-cookie-prefs .mlsc-cookie-save {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .mlsc-cookie.mlsc-cookie-hide-mobile {
+        display: none !important;
+    }
+
+    .mlsc-cookie-reopen {
+        display: none !important;
+    }
+}

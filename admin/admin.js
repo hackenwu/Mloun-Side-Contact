@@ -5,7 +5,7 @@
  * then keeps a live preview of the generated link so the URL can never be mistyped.
  *
  * @package Mloun_Side_Contact
- * @version 1.4.39
+ * @version 1.4.44
  */
 
 jQuery( document ).ready( function ( $ ) {
@@ -279,12 +279,35 @@ jQuery( document ).ready( function ( $ ) {
      * Tabs (Select channels  <->  Widget customization)
      * ------------------------------------------------------------------ */
 
+    /**
+     * Adds or replaces the step parameter in an URL / referer string.
+     */
+    function withStep( url, step ) {
+        url = String( url || '' );
+
+        if ( /[?&]step=\d+/.test( url ) ) {
+            return url.replace( /([?&])step=\d+/, '$1step=' + step );
+        }
+
+        return url + ( -1 === url.indexOf( '?' ) ? '?' : '&' ) + 'step=' + step;
+    }
+
     function goToStep( step ) {
         $( '.mlsc-step' ).removeClass( 'is-active' ).attr( 'aria-selected', 'false' );
         $( '.mlsc-step[data-step="' + step + '"]' ).addClass( 'is-active' ).attr( 'aria-selected', 'true' );
 
         $( '.mlsc-tab-panel' ).removeClass( 'is-active' );
         $( '.mlsc-tab-panel[data-panel="' + step + '"]' ).addClass( 'is-active' );
+
+        // Keep the current step across a save: options.php redirects back to the
+        // form referer, so the step rides on that hidden field as ?step=N.
+        var $referer = $( 'form[action="options.php"] input[name="_wp_http_referer"]' );
+        if ( $referer.length ) {
+            $referer.val( withStep( $referer.val(), step ) );
+        }
+        if ( window.history && window.history.replaceState ) {
+            window.history.replaceState( null, '', withStep( window.location.href, step ) );
+        }
 
         $( 'html, body' ).animate( { scrollTop: $( '.mlsc-steps' ).offset().top - 40 }, 200 );
     }
@@ -398,6 +421,7 @@ jQuery( function ( $ ) {
 
     var lastHtml  = '';
     var lastCss   = '';
+    var lastCookie = '';
     var baseCss   = null;   // frontend.css source, fetched once so it can be rewritten
     var cssAsked  = false;
 
@@ -411,7 +435,7 @@ jQuery( function ( $ ) {
             return; // wait for the stylesheet; the fail path falls back to <link>
         }
 
-        $iframe.attr( 'srcdoc', buildDocument( lastHtml, lastCss, device ) );
+        $iframe.attr( 'srcdoc', buildDocument( lastHtml, lastCss, device, lastCookie ) );
         fitFrame();
 
         // On a phone canvas the widget can legitimately be hidden by "Hide on
@@ -464,7 +488,7 @@ jQuery( function ( $ ) {
         return css.replace( /@media[^{]*max-width:\s*768px[^{]*\{/g, '@media (max-width:0px){' );
     }
 
-    function buildDocument( html, css, mode ) {
+    function buildDocument( html, css, mode, cookie ) {
 
         var sheet;
 
@@ -495,7 +519,7 @@ jQuery( function ( $ ) {
             + '</head><body>'
             + '<div class="mlsc-demo" aria-hidden="true"><i class="h"></i><i class="s s1"></i><i class="s s2"></i>'
             + '<i class="s s3"></i><i class="b"></i><i class="s s4"></i><i class="s s5"></i><i class="b2"></i></div>'
-            + ( html || '' ) + '</body></html>';
+            + ( html || '' ) + ( cookie || '' ) + '</body></html>';
     }
 
     function warn() {
@@ -553,9 +577,9 @@ jQuery( function ( $ ) {
 
             var data = response.data || {};
 
-            if ( 0 === data.count ) {
+            if ( 0 === data.count && ! data.cookieHtml ) {
                 setStatus( i18n.noChannels || 'Add a channel', 'is-error' );
-            } else if ( ! data.html ) {
+            } else if ( ! data.html && ! data.cookieHtml ) {
                 // Channels were accepted but nothing came back to draw. Always show
                 // this instead of a silent skeleton, otherwise a server-side problem
                 // looks like "the preview is broken" with no clue why.
@@ -567,6 +591,7 @@ jQuery( function ( $ ) {
 
             lastHtml = data.html || '';
             lastCss  = data.css || '';
+            lastCookie = data.cookieHtml || '';
             paint();
 
         } ).fail( function ( xhr, textStatus, errorThrown ) {

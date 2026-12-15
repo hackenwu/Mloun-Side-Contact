@@ -8,7 +8,8 @@ This repository is the **free version** source (also published on [WordPress.org
 
 ## Features
 
-- **24 channels** — WhatsApp, WeChat, Telegram, Messenger, Zalo, Viber, LINE, KakaoTalk, email, phone, SMS, custom links, back-to-top
+- **21 channels** — WhatsApp, Telegram, Phone, SMS, Email, Messenger, Instagram, Facebook, LinkedIn, X, YouTube, TikTok, LINE, Viber, Skype, Microsoft Teams, Zalo, QQ, WeChat, Location and Custom Link (plus Back to Top)
+- **Cookie consent banner (optional)** — CookieYes-style notice with four positions and three styles, Accept all / Essential only / per-category Customize, choice remembered in a cookie plus localStorage, Google Consent Mode v2 signals, and the contact bar never overlaps it
 - **Two layouts** — vertical side rail (folds open) or full-width bottom bar; desktop and mobile are configured separately
 - **Accessible images** — QR codes and custom icons carry real ALT text (from the media library, or a per-channel override), so screen readers and image search can use them
 - **QR panels** — for channels that cannot take a text URL (WeChat, and anything with a scan code)

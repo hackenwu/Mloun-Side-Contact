@@ -2,7 +2,7 @@
  * Mloun Side Contact - Frontend JavaScript
  *
  * @package Mloun_Side_Contact
- * @version 1.4.39
+ * @version 1.4.44
  */
 
 (function () {
@@ -93,9 +93,30 @@
             height = bar.getBoundingClientRect().height;
         }
 
+        // The cookie banner is fixed to the bottom edge too: pad for it as well so
+        // the last lines of the page are never covered.
+        height += cookieVisibleHeight();
+
         body.style.paddingBottom = height > 0
             ? (Math.round(height) + 8) + 'px'
             : bodyPaddingBefore;
+    }
+
+    /**
+     * Height of the cookie banner when it is currently on screen, else 0.
+     */
+    function cookieVisibleHeight() {
+        var banner = document.querySelector('.mlsc-cookie');
+
+        if (!banner || !document.documentElement.classList.contains('mlsc-cookie-open')) {
+            return 0;
+        }
+
+        if ('none' === window.getComputedStyle(banner).display) {
+            return 0;
+        }
+
+        return Math.ceil(banner.getBoundingClientRect().height);
     }
 
     /**
@@ -311,10 +332,260 @@
         update();
     }
 
+    /* ------------------------------------------------------------------
+     * Cookie consent banner (Step 3 in the settings screen).
+     *
+     * The markup is printed for every visit; this controller decides whether the
+     * visitor still has to choose (no stored consent, old consent version, or
+     * expired) and remembers the choice in a cookie + localStorage.
+     * ------------------------------------------------------------------ */
+
+    var COOKIE_CONSENT_NAME = 'mlsc_consent';
+
+    function consentRead() {
+        var raw = '';
+        var parts = (document.cookie || '').split(';');
+        var i;
+
+        for (i = 0; i < parts.length; i++) {
+            var part = parts[i].replace(/^\s+/, '');
+            if (0 === part.indexOf(COOKIE_CONSENT_NAME + '=')) {
+                raw = part.substring(COOKIE_CONSENT_NAME.length + 1);
+            }
+        }
+
+        if (raw) {
+            try {
+                var decoded = JSON.parse(window.atob(decodeURIComponent(raw)));
+                if (decoded && 'object' === typeof decoded) {
+                    return decoded;
+                }
+            } catch (e) { /* fall through to localStorage */ }
+        }
+
+        try {
+            var local = window.localStorage ? window.localStorage.getItem(COOKIE_CONSENT_NAME) : '';
+            if (local) {
+                var parsed = JSON.parse(local);
+                if (parsed && 'object' === typeof parsed) {
+                    return parsed;
+                }
+            }
+        } catch (e) { /* nothing stored or blocked */ }
+
+        return null;
+    }
+
+    function consentWrite(version, analytics, marketing, days) {
+        var payload = {
+            v: version,
+            a: analytics ? 1 : 0,
+            m: marketing ? 1 : 0,
+            ts: Math.round(Date.now() / 1000)
+        };
+        var json = JSON.stringify(payload);
+
+        try {
+            var encoded = encodeURIComponent(window.btoa(json));
+            var age = Math.max(1, days) * 86400;
+            document.cookie = COOKIE_CONSENT_NAME + '=' + encoded
+                + '; max-age=' + age + '; path=/; SameSite=Lax'
+                + (0 === window.location.protocol.indexOf('https') ? '; Secure' : '');
+        } catch (e) { /* cookie blocked: localStorage still remembers */ }
+
+        try {
+            if (window.localStorage) {
+                window.localStorage.setItem(COOKIE_CONSENT_NAME, json);
+            }
+        } catch (e) { /* private mode */ }
+    }
+
+    /**
+     * Tells the page (and Google Consent Mode) what the visitor picked.
+     */
+    function consentSignal(consent) {
+        var detail = {
+            necessary: 1,
+            analytics: consent && (consent.a || consent.analytics) ? 1 : 0,
+            marketing: consent && (consent.m || consent.marketing) ? 1 : 0
+        };
+        var event;
+
+        try {
+            event = new CustomEvent('mlsc:consent', { detail: detail });
+        } catch (e) {
+            event = document.createEvent('CustomEvent');
+            event.initCustomEvent('mlsc:consent', false, false, detail);
+        }
+
+        document.dispatchEvent(event);
+
+        if ('function' === typeof window.gtag) {
+            window.gtag('consent', 'update', {
+                analytics_storage: detail.analytics ? 'granted' : 'denied',
+                ad_storage: detail.marketing ? 'granted' : 'denied',
+                ad_user_data: detail.marketing ? 'granted' : 'denied',
+                ad_personalization: detail.marketing ? 'granted' : 'denied'
+            });
+        }
+    }
+
+    function initCookieBanner() {
+        var banner = document.querySelector('.mlsc-cookie');
+
+        if (!banner || '1' === banner.getAttribute('data-mlsc-cookie-init')) {
+            return;
+        }
+        banner.setAttribute('data-mlsc-cookie-init', '1');
+
+        var root = document.documentElement;
+        var version = parseInt(banner.getAttribute('data-version'), 10) || 1;
+        var expire = parseInt(banner.getAttribute('data-expire'), 10) || 180;
+        var hideMobile = '1' === banner.getAttribute('data-hide-mobile');
+        var position = banner.getAttribute('data-position') || 'bottom-bar';
+        var topAnchored = 0 === position.indexOf('top');
+        var reopen = document.querySelector('.mlsc-cookie-reopen');
+
+        /**
+         * Phone bottom-bar layout: the contact bar is pinned to the bottom edge and
+         * the notice sits directly above it, instead of pushing the bar up.
+         */
+        function isAboveBar() {
+            var bar = document.querySelector('.mlsc');
+
+            return !topAnchored
+                && isPhoneBottomBar(bar)
+                && 'none' !== window.getComputedStyle(bar).display;
+        }
+
+        function updateOffset() {
+            if (!root.classList.contains('mlsc-cookie-open')) {
+                return;
+            }
+
+            if (topAnchored) {
+                // A bar at the top never pushes the contact bar (which hangs from
+                // the bottom edge), so there is nothing to reserve.
+                root.classList.remove('mlsc-cookie-abovebar');
+                root.style.removeProperty('--mlsc-cookie-bar-h');
+                root.style.setProperty('--mlsc-cookie-h', '0px');
+            } else if (isAboveBar()) {
+                root.classList.add('mlsc-cookie-abovebar');
+                root.style.removeProperty('--mlsc-cookie-h');
+                root.style.removeProperty('--mlsc-cookie-bar-bottom');
+                root.style.setProperty('--mlsc-cookie-bar-h', Math.ceil(document.querySelector('.mlsc').getBoundingClientRect().height) + 'px');
+            } else {
+                root.classList.remove('mlsc-cookie-abovebar');
+                root.style.removeProperty('--mlsc-cookie-bar-h');
+
+                var h = Math.ceil(banner.getBoundingClientRect().height);
+                var bar = document.querySelector('.mlsc');
+
+                if (bar && !bar.classList.contains('mlsc-centered')) {
+                    // Read the bar bottom with the open class off: with it on and both
+                    // variables unset the calc() rule already resolves to 0.
+                    root.classList.remove('mlsc-cookie-open');
+                    var base = parseFloat(window.getComputedStyle(bar).bottom);
+                    root.classList.add('mlsc-cookie-open');
+                    if (!isNaN(base)) {
+                        root.style.setProperty('--mlsc-cookie-bar-bottom', Math.max(0, Math.round(base)) + 'px');
+                    }
+                }
+
+                root.style.setProperty('--mlsc-cookie-h', h + 'px');
+            }
+
+            reserveBottomSpace();
+        }
+
+        function showBanner() {
+            banner.classList.add('mlsc-cookie-visible');
+            root.classList.add('mlsc-cookie-open');
+            if (reopen) {
+                reopen.hidden = true;
+            }
+            updateOffset();
+        }
+
+        function hideBanner() {
+            banner.classList.remove('mlsc-cookie-visible');
+            root.classList.remove('mlsc-cookie-open');
+            root.classList.remove('mlsc-cookie-abovebar');
+            root.style.removeProperty('--mlsc-cookie-h');
+            root.style.removeProperty('--mlsc-cookie-bar-bottom');
+            root.style.removeProperty('--mlsc-cookie-bar-h');
+            if (reopen) {
+                reopen.hidden = false;
+            }
+            reserveBottomSpace();
+        }
+
+        function saveChoice(analytics, marketing) {
+            consentWrite(version, analytics, marketing, expire);
+            consentSignal({ a: analytics, m: marketing });
+            hideBanner();
+        }
+
+        var stored = consentRead();
+        var fresh = !!stored
+            && (parseInt(stored.v, 10) === version)
+            && (!stored.ts || ((Date.now() / 1000) - stored.ts) < (expire * 86400));
+
+        if (fresh) {
+            consentSignal(stored);
+            if (reopen) {
+                reopen.hidden = false;
+            }
+        } else if (!(hideMobile && isMobile())) {
+            showBanner();
+        }
+
+        banner.addEventListener('click', function (event) {
+            var target = event.target;
+            var btn = target && target.closest ? target.closest('[data-mlsc-cookie]') : null;
+
+            if (!btn || !banner.contains(btn)) {
+                return;
+            }
+
+            var action = btn.getAttribute('data-mlsc-cookie');
+
+            if ('accept' === action) {
+                saveChoice(1, 1);
+            } else if ('reject' === action) {
+                saveChoice(0, 0);
+            } else if ('customize' === action) {
+                var prefs = banner.querySelector('.mlsc-cookie-prefs');
+                if (prefs) {
+                    if (prefs.hasAttribute('hidden')) {
+                        prefs.removeAttribute('hidden');
+                    } else {
+                        prefs.setAttribute('hidden', '');
+                    }
+                    btn.setAttribute('aria-expanded', prefs.hasAttribute('hidden') ? 'false' : 'true');
+                    updateOffset();
+                }
+            } else if ('save' === action) {
+                var analytics = banner.querySelector('[data-mlsc-pref="analytics"]');
+                var marketing = banner.querySelector('[data-mlsc-pref="marketing"]');
+                saveChoice(analytics && analytics.checked ? 1 : 0, marketing && marketing.checked ? 1 : 0);
+            }
+        });
+
+        if (reopen) {
+            reopen.addEventListener('click', function () {
+                showBanner();
+            });
+        }
+
+        window.addEventListener('resize', updateOffset);
+    }
+
     function boot() {
         initHoverColors();
         initFold();
         initBackToTop();
+        initCookieBanner();
         reserveBottomSpace();
 
         window.addEventListener('resize', reserveBottomSpace);

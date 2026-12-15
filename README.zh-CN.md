@@ -8,7 +8,8 @@ WordPress 悬浮联系条插件 —— 支持 WhatsApp、微信、Telegram、电
 
 ## 功能
 
-- **24 个渠道** —— WhatsApp、微信、Telegram、Messenger、Zalo、Viber、LINE、KakaoTalk、邮件、电话、短信、自定义链接、回到顶部
+- **21 个渠道** —— WhatsApp、Telegram、电话、短信、邮件、Messenger、Instagram、Facebook、LinkedIn、X、YouTube、TikTok、LINE、Viber、Skype、Microsoft Teams、Zalo、QQ、微信、位置、自定义链接（外加回到顶部）
+- **Cookie 同意条（可选）** —— CookieYes 风格提示条，4 种位置 + 3 种样式，「全部接受 / 仅必要 / 按类别自定义」，选择存在 cookie + localStorage，发送 Google Consent Mode v2 信号，悬浮联系条会自动避让不重叠
 - **两种布局** —— 侧边竖排（可折叠展开）或底部通栏；桌面端与手机端可分别设置
 - **图片带 ALT** —— 二维码与自定义图标都会输出真实 ALT 文字（取媒体库设置，或在频道里单独覆盖），读屏软件与图片搜索可正常识别
 - **二维码面板** —— 用于无法通过链接传参的渠道（微信，以及任何扫码渠道）

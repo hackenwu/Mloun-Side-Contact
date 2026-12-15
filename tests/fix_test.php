@@ -33,6 +33,7 @@ function add_menu_page(){} function add_submenu_page(){} function register_setti
 
 function sanitize_html_class($c,$f=''){ $c=preg_replace('/[^A-Za-z0-9_-]/','',(string)$c); return $c===''?$f:$c; }
 function wp_strip_all_tags($s){ return strip_tags((string)$s); }
+function wp_unslash($v){ return is_array($v) ? array_map('wp_unslash', $v) : stripslashes((string) $v); }
 require $argv[1];
 $fail = 0;
 function chk($n,$g,$w){ global $fail; $ok=((string)$g===(string)$w); printf("  [%s] %s\n",$ok?'PASS':'FAIL',$n); if(!$ok){echo "        got : ".var_export($g,true)."\n        want: ".var_export($w,true)."\n"; $fail++;} }
@@ -42,11 +43,11 @@ $GLOBALS['__options']['mlsc_options'] = array('items'=>array());
 ob_start(); mlsc_settings_page(); $page = ob_get_clean();
 
 echo "=== A. STRUCTURE ===\n";
-chk('page has 2 tab panels', substr_count($page,'class="mlsc-tab-panel'), 2);
+chk('page has 3 tab panels', substr_count($page,'class="mlsc-tab-panel'), 3); // 1.4.40 added the cookie consent step
 chk('panel 1 active', (strpos($page,'mlsc-tab-panel is-active" data-panel="1"')!==false)?'yes':'no','yes');
 chk('panel 2 not active', (strpos($page,'mlsc-tab-panel" data-panel="2"')!==false)?'yes':'no','yes');
-chk('steps are buttons', substr_count($page,'<button type="button" class="mlsc-step'), 2);
-chk('goto buttons present', substr_count($page,'class="button button-primary mlsc-goto"') + substr_count($page,'class="button mlsc-goto"'), 2);
+chk('steps are buttons', substr_count($page,'<button type="button" class="mlsc-step'), 3);
+chk('goto buttons present', substr_count($page,'class="button button-primary mlsc-goto"') + substr_count($page,'class="button mlsc-goto"'), 3);
 $open  = substr_count($page,'<div');
 $close = substr_count($page,'</div>');
 chk('div balance', $open, $close);
@@ -121,5 +122,19 @@ foreach (array('messenger','line','viber','skype','zalo') as $k) {
     $svg = mlsc_get_svg_icon($k);
     chk("icon $k is 24x24 official", (strpos($svg,'viewBox="0 0 24 24"')!==false && substr_count($svg,'<path')>=1)?'yes':'no', 'yes');
 }
+
+
+echo "\n=== F. STEP PERSISTS ON SAVE (?step=3) ===\n";
+$_GET['step'] = '3';
+ob_start(); mlsc_settings_page(); $pageStep = ob_get_clean();
+chk('step 3 panel becomes active', (strpos($pageStep,'mlsc-tab-panel is-active" data-panel="3"')!==false)?'yes':'no','yes');
+chk('step 1 panel no longer active', (strpos($pageStep,'mlsc-tab-panel is-active" data-panel="1"')===false)?'yes':'no','yes');
+chk('step 3 button marked active', (strpos($pageStep,'mlsc-step is-active" role="tab" data-step="3" aria-selected="true"')!==false)?'yes':'no','yes');
+$_GET['step'] = '99';
+ob_start(); mlsc_settings_page(); $pageBad = ob_get_clean();
+chk('bogus step falls back to 1', (strpos($pageBad,'mlsc-tab-panel is-active" data-panel="1"')!==false)?'yes':'no','yes');
+unset($_GET['step']);
+ob_start(); mlsc_settings_page(); $pageDef = ob_get_clean();
+chk('no step param keeps step 1 active', (strpos($pageDef,'mlsc-tab-panel is-active" data-panel="1"')!==false)?'yes':'no','yes');
 
 echo "\nFAILURES: $fail\n";

@@ -40,6 +40,7 @@ SUITES = [
     "fix10_test.php",
     "mobile_layout_test.php",
     "alt_test.php",
+    "cookie_test.php",
 ]
 
 PHP_CANDIDATES = [

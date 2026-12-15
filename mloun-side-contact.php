@@ -3,7 +3,7 @@
  * Plugin Name:       Mloun Side Contact – Floating Contact Buttons for online chat, WeChat & Phone
  * Plugin URI:        https://wordpress.org/plugins/mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone/
  * Description:       A fully functional side-hover slide-out plugin that supports multiple contact methods.
- * Version:           1.4.39
+ * Version:           1.4.44
  * Requires at least: 5.0
  * Requires PHP:      7.4
  * Author:            <a href="https://mloun.cn/">Mloun</a>
@@ -18,7 +18,7 @@ if ( defined( 'MLSC_VERSION' ) ) {
     return;
 }
 
-define( 'MLSC_VERSION', '1.4.39' );
+define( 'MLSC_VERSION', '1.4.44' );
 define( 'MLSC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MLSC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -514,6 +514,282 @@ function mlsc_get_options() {
 }
 endif;
 
+if ( ! function_exists( 'mlsc_cookie_defaults' ) ) :
+/**
+ * Defaults for the optional cookie consent banner.
+ *
+ * The banner lives in its own option (mlsc_cookie) so it can never be wiped by
+ * a save of the widget settings and so sites that never opened it keep zero
+ * extra rows in the options table.
+ */
+function mlsc_cookie_defaults() {
+    return array(
+        'enabled'       => 0,
+        'position'      => 'bottom-bar',
+        'style'         => 'bar',
+        'bg'            => '#ffffff',
+        'fg'            => '#1f2937',
+        'link_color'    => '#0F91E3',
+        'accept_bg'     => '#0F91E3',
+        'accept_fg'     => '#ffffff',
+        'reject_bg'     => '#f3f4f6',
+        'reject_fg'     => '#374151',
+        'radius'        => 12,
+        'max_width'     => 480,
+        'title'         => __( 'We value your privacy', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
+        'body'          => __( 'We use cookies to improve your experience, analyse traffic and personalise content. You can accept all cookies or keep only the essential ones.', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
+        'link_label'    => __( 'Cookie Policy', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
+        'btn_accept'    => __( 'Accept all', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
+        'btn_reject'    => __( 'Essential only', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
+        'btn_settings'  => __( 'Customize', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
+        'btn_save'      => __( 'Save choices', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
+        'cat_necessary' => __( 'Strictly necessary', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
+        'cat_analytics' => __( 'Analytics', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
+        'cat_marketing' => __( 'Marketing', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
+        'policy_url'    => '',
+        'expire_days'   => 180,
+        'version'       => 1,
+        'reopen_button' => 0,
+        'reopen_pos'    => 'bottom-left',
+        'hide_mobile'   => 0,
+    );
+}
+endif;
+
+if ( ! function_exists( 'mlsc_cookie_get' ) ) :
+/**
+ * Reads the cookie banner settings, merged over the defaults.
+ */
+function mlsc_cookie_get() {
+    $raw = get_option( 'mlsc_cookie', array() );
+    $raw = is_array( $raw ) ? $raw : array();
+    return wp_parse_args( $raw, mlsc_cookie_defaults() );
+}
+endif;
+
+if ( ! function_exists( 'mlsc_cookie_sanitize' ) ) :
+/**
+ * Sanitises the cookie banner settings. Every value that reaches the frontend
+ * CSS or markup is whitelisted or clamped here.
+ */
+function mlsc_cookie_sanitize( $input ) {
+    $input     = is_array( $input ) ? $input : array();
+    $defaults  = mlsc_cookie_defaults();
+    $sanitized = array();
+
+    foreach ( array( 'enabled', 'reopen_button', 'hide_mobile' ) as $key ) {
+        $sanitized[ $key ] = isset( $input[ $key ] ) ? 1 : 0;
+    }
+
+    $positions = array( 'bottom-bar', 'top-bar', 'bottom-left', 'bottom-right' );
+    $position  = isset( $input['position'] ) ? sanitize_text_field( $input['position'] ) : '';
+    $sanitized['position'] = in_array( $position, $positions, true ) ? $position : $defaults['position'];
+
+    $styles = array( 'bar', 'card', 'minimal' );
+    $style  = isset( $input['style'] ) ? sanitize_text_field( $input['style'] ) : '';
+    $sanitized['style'] = in_array( $style, $styles, true ) ? $style : $defaults['style'];
+
+    $reopen_positions = array( 'bottom-left', 'bottom-right' );
+    $reopen_pos       = isset( $input['reopen_pos'] ) ? sanitize_text_field( $input['reopen_pos'] ) : '';
+    $sanitized['reopen_pos'] = in_array( $reopen_pos, $reopen_positions, true ) ? $reopen_pos : $defaults['reopen_pos'];
+
+    foreach ( array( 'bg', 'fg', 'link_color', 'accept_bg', 'accept_fg', 'reject_bg', 'reject_fg' ) as $key ) {
+        $color             = isset( $input[ $key ] ) ? sanitize_hex_color( $input[ $key ] ) : '';
+        $sanitized[ $key ] = $color ? $color : $defaults[ $key ];
+    }
+
+    $limits = array(
+        'radius'    => array( 0, 40, 12 ),
+        'max_width' => array( 260, 900, 480 ),
+    );
+    foreach ( $limits as $key => $lim ) {
+        if ( ! isset( $input[ $key ] ) || '' === $input[ $key ] || ! is_numeric( $input[ $key ] ) ) {
+            $val = $lim[2];
+        } else {
+            $val = intval( $input[ $key ] );
+        }
+        $sanitized[ $key ] = max( $lim[0], min( $lim[1], $val ) );
+    }
+
+    $expire = ( isset( $input['expire_days'] ) && is_numeric( $input['expire_days'] ) ) ? intval( $input['expire_days'] ) : 0;
+    if ( $expire < 1 ) {
+        $expire = $defaults['expire_days'];
+    }
+    $sanitized['expire_days'] = max( 1, min( 3650, $expire ) );
+
+    $version = ( isset( $input['version'] ) && is_numeric( $input['version'] ) ) ? intval( $input['version'] ) : 0;
+    if ( $version < 1 ) {
+        $version = $defaults['version'];
+    }
+    $sanitized['version'] = max( 1, min( 100000, $version ) );
+
+    foreach ( array( 'title', 'link_label', 'btn_accept', 'btn_reject', 'btn_settings', 'btn_save', 'cat_necessary', 'cat_analytics', 'cat_marketing' ) as $key ) {
+        $val               = isset( $input[ $key ] ) ? sanitize_text_field( $input[ $key ] ) : '';
+        $sanitized[ $key ] = ( '' !== $val ) ? $val : $defaults[ $key ];
+    }
+
+    $body = isset( $input['body'] ) ? sanitize_textarea_field( $input['body'] ) : '';
+    $sanitized['body'] = ( '' !== $body ) ? $body : $defaults['body'];
+
+    $sanitized['policy_url'] = isset( $input['policy_url'] ) ? esc_url_raw( trim( (string) $input['policy_url'] ) ) : '';
+
+    return $sanitized;
+}
+endif;
+
+if ( ! function_exists( 'mlsc_cookie_enabled' ) ) :
+function mlsc_cookie_enabled() {
+    $settings = mlsc_cookie_get();
+    return ! empty( $settings['enabled'] );
+}
+endif;
+
+if ( ! function_exists( 'mlsc_cookie_markup' ) ) :
+/**
+ * Builds the banner markup from a settings array. Shared by the frontend and the
+ * admin live preview so the two can never drift apart.
+ *
+ * @param array $settings Sanitised cookie settings.
+ * @param bool  $preview  True inside the admin preview canvas (no script runs there,
+ *                        so the banner has to be visible from the start).
+ * @return string
+ */
+function mlsc_cookie_markup( $settings, $preview = false ) {
+    $settings = wp_parse_args( (array) $settings, mlsc_cookie_defaults() );
+
+    $positions = array( 'bottom-bar', 'top-bar', 'bottom-left', 'bottom-right' );
+    $position  = in_array( $settings['position'], $positions, true ) ? $settings['position'] : 'bottom-bar';
+    $styles    = array( 'bar', 'card', 'minimal' );
+    $style     = in_array( $settings['style'], $styles, true ) ? $settings['style'] : 'bar';
+
+    $hex_fallback = array(
+        'bg'         => '#ffffff',
+        'fg'         => '#1f2937',
+        'link_color' => '#0F91E3',
+        'accept_bg'  => '#0F91E3',
+        'accept_fg'  => '#ffffff',
+        'reject_bg'  => '#f3f4f6',
+        'reject_fg'  => '#374151',
+    );
+    $colors = array();
+    foreach ( $hex_fallback as $key => $fallback ) {
+        $value          = isset( $settings[ $key ] ) ? (string) $settings[ $key ] : '';
+        $colors[ $key ] = preg_match( '/^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', $value ) ? $value : $fallback;
+    }
+
+    $radius   = max( 0, min( 40, intval( $settings['radius'] ) ) );
+    $maxw     = max( 260, min( 900, intval( $settings['max_width'] ) ) );
+    $style_vars = sprintf(
+        '--mlsc-ck-bg:%1$s;--mlsc-ck-fg:%2$s;--mlsc-ck-link:%3$s;--mlsc-ck-accept-bg:%4$s;--mlsc-ck-accept-fg:%5$s;--mlsc-ck-reject-bg:%6$s;--mlsc-ck-reject-fg:%7$s;--mlsc-ck-radius:%8$dpx;--mlsc-ck-maxw:%9$dpx;',
+        $colors['bg'],
+        $colors['fg'],
+        $colors['link_color'],
+        $colors['accept_bg'],
+        $colors['accept_fg'],
+        $colors['reject_bg'],
+        $colors['reject_fg'],
+        $radius,
+        $maxw
+    );
+
+    $classes   = array( 'mlsc-cookie', 'mlsc-cookie-pos-' . $position, 'mlsc-cookie-style-' . $style );
+    if ( ! empty( $settings['hide_mobile'] ) ) {
+        $classes[] = 'mlsc-cookie-hide-mobile';
+    }
+    if ( $preview ) {
+        $classes[] = 'mlsc-cookie-visible';
+        $classes[] = 'mlsc-cookie-preview';
+    }
+
+    $policy = isset( $settings['policy_url'] ) ? trim( (string) $settings['policy_url'] ) : '';
+    if ( '' !== $policy ) {
+        $policy = esc_url( $policy );
+    } else {
+        $policy = '';
+    }
+
+    ob_start();
+    ?>
+    <div class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>"
+        data-position="<?php echo esc_attr( $position ); ?>"
+        data-version="<?php echo intval( $settings['version'] ); ?>"
+        data-expire="<?php echo intval( $settings['expire_days'] ); ?>"
+        data-hide-mobile="<?php echo empty( $settings['hide_mobile'] ) ? '0' : '1'; ?>"
+        role="dialog" aria-modal="false" aria-label="<?php esc_attr_e( 'Cookie consent', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?>"
+        style="<?php echo esc_attr( $style_vars ); ?>">
+        <div class="mlsc-cookie-inner">
+            <div class="mlsc-cookie-text">
+                <p class="mlsc-cookie-title"><?php echo esc_html( $settings['title'] ); ?></p>
+                <p class="mlsc-cookie-body"><?php echo esc_html( $settings['body'] ); ?><?php if ( '' !== $policy ) : ?> <a class="mlsc-cookie-link" href="<?php echo esc_url( $policy ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $settings['link_label'] ); ?></a><?php endif; ?></p>
+            </div>
+            <div class="mlsc-cookie-actions">
+                <button type="button" class="mlsc-cookie-btn mlsc-cookie-reject" data-mlsc-cookie="reject"><?php echo esc_html( $settings['btn_reject'] ); ?></button>
+                <button type="button" class="mlsc-cookie-btn mlsc-cookie-customize" data-mlsc-cookie="customize" aria-expanded="false"><?php echo esc_html( $settings['btn_settings'] ); ?></button>
+                <button type="button" class="mlsc-cookie-btn mlsc-cookie-accept" data-mlsc-cookie="accept"><?php echo esc_html( $settings['btn_accept'] ); ?></button>
+            </div>
+        </div>
+        <div class="mlsc-cookie-prefs" hidden>
+            <label class="mlsc-cookie-pref"><input type="checkbox" checked disabled> <span><?php echo esc_html( $settings['cat_necessary'] ); ?></span></label>
+            <label class="mlsc-cookie-pref"><input type="checkbox" data-mlsc-pref="analytics"> <span><?php echo esc_html( $settings['cat_analytics'] ); ?></span></label>
+            <label class="mlsc-cookie-pref"><input type="checkbox" data-mlsc-pref="marketing"> <span><?php echo esc_html( $settings['cat_marketing'] ); ?></span></label>
+            <button type="button" class="mlsc-cookie-btn mlsc-cookie-accept mlsc-cookie-save" data-mlsc-cookie="save"><?php echo esc_html( $settings['btn_save'] ); ?></button>
+        </div>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+endif;
+
+if ( ! function_exists( 'mlsc_cookie_render' ) ) :
+/**
+ * wp_footer callback: prints the cookie banner and the optional reopen button.
+ */
+function mlsc_cookie_render() {
+    $settings = mlsc_cookie_get();
+    if ( empty( $settings['enabled'] ) ) {
+        return;
+    }
+
+    echo mlsc_cookie_markup( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the renderer.
+
+    if ( ! empty( $settings['reopen_button'] ) ) {
+        $reopen_pos = in_array( $settings['reopen_pos'], array( 'bottom-left', 'bottom-right' ), true ) ? $settings['reopen_pos'] : 'bottom-left';
+        $bg         = preg_match( '/^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', (string) $settings['bg'] ) ? $settings['bg'] : '#ffffff';
+        $fg         = preg_match( '/^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', (string) $settings['fg'] ) ? $settings['fg'] : '#1f2937';
+        printf(
+            '<button type="button" class="mlsc-cookie-reopen mlsc-cookie-reopen-%1$s" data-mlsc-cookie="open" aria-label="%2$s" title="%2$s" style="background:%3$s;color:%4$s;" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.95 10.99c-1.79-.03-3.7-1.95-2.68-4.22-2.97 1-5.78-1.59-5.19-4.56C7.11 2.03 2 6.52 2 12c0 5.52 4.48 10 10 10 5.48 0 9.97-5.11 9.95-11.01zM8.5 15.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 1c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm3-6c-.83 0-1.5-.67-1.5-1.5S15.17 7.5 16 7.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></button>',
+            esc_attr( $reopen_pos ),
+            esc_attr__( 'Cookie settings', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
+            esc_attr( $bg ),
+            esc_attr( $fg )
+        );
+    }
+}
+endif;
+
+if ( ! function_exists( 'mlsc_cookie_head_script' ) ) :
+/**
+ * Google Consent Mode v2: everything starts denied, before any analytics tag
+ * runs. The frontend script sends the "update" call once a choice is stored.
+ */
+function mlsc_cookie_head_script() {
+    if ( ! mlsc_cookie_enabled() ) {
+        return;
+    }
+    ?>
+<script id="mlsc-cookie-consent-default">
+(function(){
+    window.dataLayer = window.dataLayer || [];
+    var g = window.gtag || function(){ window.dataLayer.push( arguments ); };
+    window.gtag = g;
+    g( 'consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' } );
+})();
+</script>
+    <?php
+}
+endif;
+
+add_action( 'wp_head', 'mlsc_cookie_head_script', 1 );
 
 if ( ! function_exists( 'mlsc_add_admin_menu' ) ) :
 function mlsc_add_admin_menu() {
@@ -589,6 +865,11 @@ function mlsc_register_settings() {
         'type' => 'array',
         'sanitize_callback' => 'mlsc_sanitize_options',
         'default' => mlsc_get_defaults(),
+    ) );
+    register_setting( 'mlsc_group', 'mlsc_cookie', array(
+        'type' => 'array',
+        'sanitize_callback' => 'mlsc_cookie_sanitize',
+        'default' => mlsc_cookie_defaults(),
     ) );
 }
 endif;
@@ -836,7 +1117,9 @@ function mlsc_enqueue_frontend_assets() {
     // the keys added since, and PHP 8 turns every missing key into a warning that
     // ends up in the page source.
     $options = wp_parse_args( (array) get_option( 'mlsc_options', array() ), mlsc_get_defaults() );
-    if ( empty( $options['items'] ) ) return;
+    // The cookie banner shares this stylesheet and script, so they still have to
+    // load on a site that has not chosen any contact channel yet.
+    if ( empty( $options['items'] ) && ! mlsc_cookie_enabled() ) return;
     
     wp_enqueue_style( 'mlsc-frontend', MLSC_PLUGIN_URL . 'assets/css/frontend.css', array(), MLSC_VERSION );
     wp_enqueue_script( 'mlsc-frontend', MLSC_PLUGIN_URL . 'assets/js/frontend.js', array(), MLSC_VERSION, true );
@@ -897,9 +1180,16 @@ function mlsc_ajax_preview() {
     mlsc_render_widget( $options );
     $html = ob_get_clean();
 
+    // The cookie banner is a separate option, so it is sanitised and rendered on
+    // its own — the preview canvas shows it whenever the form has it switched on.
+    $cookie_raw  = isset( $parsed['mlsc_cookie'] ) && is_array( $parsed['mlsc_cookie'] ) ? $parsed['mlsc_cookie'] : array();
+    $cookie      = mlsc_cookie_sanitize( $cookie_raw );
+    $cookie_html = ! empty( $cookie['enabled'] ) ? mlsc_cookie_markup( $cookie, true ) : '';
+
     wp_send_json_success(
         array(
             'html'    => $html,
+            'cookieHtml' => $cookie_html,
             'css'     => mlsc_build_inline_css( $options ),
             'count'   => count( $options['items'] ),
             'message' => empty( $options['items'] )
@@ -1205,6 +1495,20 @@ if ( ! function_exists( 'mlsc_settings_page' ) ) :
 function mlsc_settings_page() {
     $options  = mlsc_get_options();
     $channels = mlsc_get_channels();
+    $cookie   = mlsc_cookie_get();
+
+    // Keep the visitor on the step they saved from: admin.js puts the step in the
+    // form referer, so options.php redirects back with ?step=N and the wizard opens
+    // on that same step instead of jumping back to step 1.
+    $mlsc_step = 1;
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view state; nothing is saved from it.
+    if ( isset( $_GET['step'] ) ) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view state; nothing is saved from it.
+        $mlsc_step = intval( wp_unslash( $_GET['step'] ) );
+    }
+    if ( ! in_array( $mlsc_step, array( 1, 2, 3 ), true ) ) {
+        $mlsc_step = 1;
+    }
 
     // Normalise saved items, migrating 1.2.x entries (icon-only) to the channel model.
     $items = array();
@@ -1263,15 +1567,17 @@ function mlsc_settings_page() {
         <div class="mlsc-admin-main">
 
         <nav class="mlsc-steps" role="tablist" aria-label="<?php esc_attr_e( 'Setup steps', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?>">
-            <button type="button" class="mlsc-step is-active" role="tab" data-step="1" aria-selected="true"><span class="mlsc-step-num">1</span><span class="mlsc-step-label"><?php esc_html_e( 'Select channels', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></span></button>
+            <button type="button" class="mlsc-step<?php echo ( 1 === $mlsc_step ) ? ' is-active' : ''; ?>" role="tab" data-step="1" aria-selected="<?php echo ( 1 === $mlsc_step ) ? 'true' : 'false'; ?>"><span class="mlsc-step-num">1</span><span class="mlsc-step-label"><?php esc_html_e( 'Select channels', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></span></button>
             <span class="mlsc-step-line"></span>
-            <button type="button" class="mlsc-step" role="tab" data-step="2" aria-selected="false"><span class="mlsc-step-num">2</span><span class="mlsc-step-label"><?php esc_html_e( 'Widget customization', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></span></button>
+            <button type="button" class="mlsc-step<?php echo ( 2 === $mlsc_step ) ? ' is-active' : ''; ?>" role="tab" data-step="2" aria-selected="<?php echo ( 2 === $mlsc_step ) ? 'true' : 'false'; ?>"><span class="mlsc-step-num">2</span><span class="mlsc-step-label"><?php esc_html_e( 'Widget customization', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></span></button>
+            <span class="mlsc-step-line"></span>
+            <button type="button" class="mlsc-step<?php echo ( 3 === $mlsc_step ) ? ' is-active' : ''; ?>" role="tab" data-step="3" aria-selected="<?php echo ( 3 === $mlsc_step ) ? 'true' : 'false'; ?>"><span class="mlsc-step-num">3</span><span class="mlsc-step-label"><?php esc_html_e( 'Cookie consent', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></span></button>
         </nav>
 
         <form method="post" action="options.php">
             <?php settings_fields( 'mlsc_group' ); ?>
 
-            <div class="mlsc-tab-panel is-active" data-panel="1">
+            <div class="mlsc-tab-panel<?php echo ( 1 === $mlsc_step ) ? ' is-active' : ''; ?>" data-panel="1">
 
             <section id="mlsc-step-1" class="mlsc-section">
                 <h2><svg class="mlsc-section-icon" width="24" height="24" viewBox="0 0 24 24" fill="#000"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg> <?php esc_html_e( 'Step 1: Choose your channels', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></h2>
@@ -1331,7 +1637,7 @@ function mlsc_settings_page() {
                 </div>
             </div><!-- /panel 1 -->
 
-            <div class="mlsc-tab-panel" data-panel="2">
+            <div class="mlsc-tab-panel<?php echo ( 2 === $mlsc_step ) ? ' is-active' : ''; ?>" data-panel="2">
             <section id="mlsc-step-2" class="mlsc-section">
                 <h2><svg class="mlsc-section-icon" width="24" height="24" viewBox="0 0 24 24" fill="#000"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84a.484.484 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L3.16 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.04.64.09.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.27.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.58 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg> <?php esc_html_e( 'Step 2: Widget customization', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></h2>
                 <div class="mlsc-row">
@@ -1542,6 +1848,97 @@ function mlsc_settings_page() {
                     <button type="button" class="button mlsc-goto" data-step="1">&larr; <?php esc_html_e( 'Back to channels', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></button>
                 </div>
             </div><!-- /panel 2 -->
+
+            <div class="mlsc-tab-panel<?php echo ( 3 === $mlsc_step ) ? ' is-active' : ''; ?>" data-panel="3">
+            <section id="mlsc-step-3" class="mlsc-section">
+                <h2><svg class="mlsc-section-icon" width="24" height="24" viewBox="0 0 24 24" fill="#000"><path d="M21.95 10.99c-1.79-.03-3.7-1.95-2.68-4.22-2.97 1-5.78-1.59-5.19-4.56C7.11 2.03 2 6.52 2 12c0 5.52 4.48 10 10 10 5.48 0 9.97-5.11 9.95-11.01zM8.5 15.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 1c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm3-6c-.83 0-1.5-.67-1.5-1.5S15.17 7.5 16 7.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg> <?php esc_html_e( 'Cookie consent banner', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></h2>
+                <p class="description mlsc-intro"><?php esc_html_e( 'Show a cookie consent banner with Accept all, Essential only and Customize. It has its own settings, so nothing here changes your contact bar.', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></p>
+
+                <div class="mlsc-row">
+                    <div class="mlsc-field mlsc-field-full">
+                        <label class="mlsc-checkbox"><input type="checkbox" name="mlsc_cookie[enabled]" value="1" <?php checked( $cookie['enabled'], 1 ); ?>><span><?php esc_html_e( 'Enable Cookie Banner', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></span></label>
+                        <p class="mlsc-help"><?php esc_html_e( 'The banner starts hidden and is shown by script only to visitors who have not made a choice yet, or whose choice is older than the expiry below.', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></p>
+                    </div>
+                </div>
+
+                <div class="mlsc-row">
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Position', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label>
+                        <select name="mlsc_cookie[position]" class="mlsc-select">
+                            <option value="bottom-bar" <?php selected( $cookie['position'], 'bottom-bar' ); ?>><?php esc_html_e( 'Bottom bar', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></option>
+                            <option value="top-bar" <?php selected( $cookie['position'], 'top-bar' ); ?>><?php esc_html_e( 'Top bar', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></option>
+                            <option value="bottom-left" <?php selected( $cookie['position'], 'bottom-left' ); ?>><?php esc_html_e( 'Bottom left', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></option>
+                            <option value="bottom-right" <?php selected( $cookie['position'], 'bottom-right' ); ?>><?php esc_html_e( 'Bottom right', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></option>
+                        </select>
+                    </div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Style', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label>
+                        <select name="mlsc_cookie[style]" class="mlsc-select">
+                            <option value="bar" <?php selected( $cookie['style'], 'bar' ); ?>><?php esc_html_e( 'Bar', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></option>
+                            <option value="card" <?php selected( $cookie['style'], 'card' ); ?>><?php esc_html_e( 'Card', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></option>
+                            <option value="minimal" <?php selected( $cookie['style'], 'minimal' ); ?>><?php esc_html_e( 'Minimal', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></option>
+                        </select>
+                    </div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Maximum Width (px)', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="number" name="mlsc_cookie[max_width]" value="<?php echo esc_attr( $cookie['max_width'] ); ?>" min="260" max="900" step="10" class="mlsc-input"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Corner Radius (px)', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="number" name="mlsc_cookie[radius]" value="<?php echo esc_attr( $cookie['radius'] ); ?>" min="0" max="40" step="1" class="mlsc-input"></div>
+                </div>
+                <p class="mlsc-help"><?php esc_html_e( 'Style changes the look: a full-width bar, a floating card, or a slim single-line notice. Position sets where it sits. Neither option locks page scrolling, and the contact bar moves up while the banner is visible.', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></p>
+
+                <div class="mlsc-row">
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Title', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="text" name="mlsc_cookie[title]" value="<?php echo esc_attr( $cookie['title'] ); ?>" class="mlsc-input"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Policy Link Text', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="text" name="mlsc_cookie[link_label]" value="<?php echo esc_attr( $cookie['link_label'] ); ?>" class="mlsc-input"></div>
+                </div>
+                <div class="mlsc-row">
+                    <div class="mlsc-field mlsc-field-full"><label><?php esc_html_e( 'Message', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><textarea name="mlsc_cookie[body]" rows="3" class="mlsc-input mlsc-textarea"><?php echo esc_textarea( $cookie['body'] ); ?></textarea><p class="mlsc-help"><?php esc_html_e( 'Plain text shown next to the buttons. The policy link is added after it when a URL is filled in below.', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></p></div>
+                </div>
+                <div class="mlsc-row">
+                    <div class="mlsc-field mlsc-field-full"><label><?php esc_html_e( 'Privacy Policy URL', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="text" name="mlsc_cookie[policy_url]" value="<?php echo esc_attr( $cookie['policy_url'] ); ?>" class="mlsc-input" placeholder="/privacy-policy/"><p class="mlsc-help"><?php esc_html_e( 'Optional link to your cookie or privacy policy. Leave blank to hide the link.', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></p></div>
+                </div>
+
+                <div class="mlsc-row">
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Accept Button Text', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="text" name="mlsc_cookie[btn_accept]" value="<?php echo esc_attr( $cookie['btn_accept'] ); ?>" class="mlsc-input"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Reject Button Text', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="text" name="mlsc_cookie[btn_reject]" value="<?php echo esc_attr( $cookie['btn_reject'] ); ?>" class="mlsc-input"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Customize Button Text', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="text" name="mlsc_cookie[btn_settings]" value="<?php echo esc_attr( $cookie['btn_settings'] ); ?>" class="mlsc-input"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Save Button Text', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="text" name="mlsc_cookie[btn_save]" value="<?php echo esc_attr( $cookie['btn_save'] ); ?>" class="mlsc-input"></div>
+                </div>
+                <div class="mlsc-row">
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Strictly Necessary Label', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="text" name="mlsc_cookie[cat_necessary]" value="<?php echo esc_attr( $cookie['cat_necessary'] ); ?>" class="mlsc-input"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Analytics Label', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="text" name="mlsc_cookie[cat_analytics]" value="<?php echo esc_attr( $cookie['cat_analytics'] ); ?>" class="mlsc-input"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Marketing Label', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="text" name="mlsc_cookie[cat_marketing]" value="<?php echo esc_attr( $cookie['cat_marketing'] ); ?>" class="mlsc-input"></div>
+                </div>
+
+                <div class="mlsc-row">
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Background Color', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="color" name="mlsc_cookie[bg]" value="<?php echo esc_attr( $cookie['bg'] ); ?>" class="mlsc-color"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Text Color', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="color" name="mlsc_cookie[fg]" value="<?php echo esc_attr( $cookie['fg'] ); ?>" class="mlsc-color"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Link Color', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="color" name="mlsc_cookie[link_color]" value="<?php echo esc_attr( $cookie['link_color'] ); ?>" class="mlsc-color"></div>
+                </div>
+                <div class="mlsc-row">
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Accept Background', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="color" name="mlsc_cookie[accept_bg]" value="<?php echo esc_attr( $cookie['accept_bg'] ); ?>" class="mlsc-color"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Accept Text Color', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="color" name="mlsc_cookie[accept_fg]" value="<?php echo esc_attr( $cookie['accept_fg'] ); ?>" class="mlsc-color"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Reject Background', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="color" name="mlsc_cookie[reject_bg]" value="<?php echo esc_attr( $cookie['reject_bg'] ); ?>" class="mlsc-color"></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Reject Text Color', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="color" name="mlsc_cookie[reject_fg]" value="<?php echo esc_attr( $cookie['reject_fg'] ); ?>" class="mlsc-color"></div>
+                </div>
+
+                <div class="mlsc-row">
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Consent Expiry (days)', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="number" name="mlsc_cookie[expire_days]" value="<?php echo esc_attr( $cookie['expire_days'] ); ?>" min="1" max="3650" step="1" class="mlsc-input"><p class="mlsc-help"><?php esc_html_e( 'Days the visitor choice is remembered before the banner is shown again.', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></p></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Consent Version', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label><input type="number" name="mlsc_cookie[version]" value="<?php echo esc_attr( $cookie['version'] ); ?>" min="1" step="1" class="mlsc-input"><p class="mlsc-help"><?php esc_html_e( 'Increase this number after changing the categories or the wording to ask every visitor for consent again.', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></p></div>
+                </div>
+                <div class="mlsc-row">
+                    <div class="mlsc-field"><label class="mlsc-checkbox"><input type="checkbox" name="mlsc_cookie[reopen_button]" value="1" <?php checked( $cookie['reopen_button'], 1 ); ?>><span><?php esc_html_e( 'Show a cookie settings button', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></span></label>
+                        <p class="mlsc-help"><?php esc_html_e( 'A small round button that lets visitors reopen the banner and change their choice. Hidden on phones so it cannot cover the bottom contact bar.', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></p></div>
+                    <div class="mlsc-field"><label><?php esc_html_e( 'Button Position', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label>
+                        <select name="mlsc_cookie[reopen_pos]" class="mlsc-select">
+                            <option value="bottom-left" <?php selected( $cookie['reopen_pos'], 'bottom-left' ); ?>><?php esc_html_e( 'Bottom left', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></option>
+                            <option value="bottom-right" <?php selected( $cookie['reopen_pos'], 'bottom-right' ); ?>><?php esc_html_e( 'Bottom right', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></option>
+                        </select>
+                    </div>
+                    <div class="mlsc-field"><label class="mlsc-checkbox"><input type="checkbox" name="mlsc_cookie[hide_mobile]" value="1" <?php checked( $cookie['hide_mobile'], 1 ); ?>><span><?php esc_html_e( 'Hide on Mobile', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></span></label></div>
+                </div>
+
+            </section>
+
+            <div class="mlsc-tab-actions">
+                <button type="button" class="button mlsc-goto" data-step="2">&larr; <?php esc_html_e( 'Back to widget customization', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></button>
+            </div>
+            </div><!-- /panel 3 -->
 
             <div class="mlsc-save-bar">
                 <button type="submit" class="button button-primary mlsc-save-btn"><?php esc_html_e( 'Save Settings', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></button>
@@ -1813,3 +2210,4 @@ function mlsc_render_widget( $options ) {
 endif;
 
 add_action( 'wp_footer', 'mlsc_render_frontend' );
+add_action( 'wp_footer', 'mlsc_cookie_render', 20 );

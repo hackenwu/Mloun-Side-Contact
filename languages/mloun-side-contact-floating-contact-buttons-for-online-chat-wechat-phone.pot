@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Mloun Side Contact 1.4.39\n"
+"Project-Id-Version: Mloun Side Contact 1.4.44\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone/\n"
 "POT-Creation-Date: 2026-10-25 00:00+0800\n"
 "PO-Revision-Date: 2026-10-25 00:00+0800\n"
@@ -196,6 +196,54 @@ msgstr ""
 
 #: mloun-side-contact.php
 msgid "Always sits at the bottom of the bar. Hidden until the visitor scrolls past 20% of the page, then it fades in; clicking it scrolls smoothly to the top and it hides again."
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "We value your privacy"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "We use cookies to improve your experience, analyse traffic and personalise content. You can accept all cookies or keep only the essential ones."
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Cookie Policy"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Accept all"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Essential only"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Customize"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Save choices"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Strictly necessary"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Analytics"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Marketing"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Cookie consent"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Cookie settings"
 msgstr ""
 
 #: mloun-side-contact.php
@@ -728,6 +776,170 @@ msgstr ""
 
 #: mloun-side-contact.php
 msgid "Back to channels"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Cookie consent banner"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Show a cookie consent banner with Accept all, Essential only and Customize. It has its own settings, so nothing here changes your contact bar."
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Enable Cookie Banner"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "The banner starts hidden and is shown by script only to visitors who have not made a choice yet, or whose choice is older than the expiry below."
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Bottom bar"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Top bar"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Bottom left"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Bottom right"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Style"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Bar"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Card"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Maximum Width (px)"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Corner Radius (px)"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Style changes the look: a full-width bar, a floating card, or a slim single-line notice. Position sets where it sits. Neither option locks page scrolling, and the contact bar moves up while the banner is visible."
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Title"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Policy Link Text"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Message"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Plain text shown next to the buttons. The policy link is added after it when a URL is filled in below."
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Privacy Policy URL"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Optional link to your cookie or privacy policy. Leave blank to hide the link."
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Accept Button Text"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Reject Button Text"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Customize Button Text"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Save Button Text"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Strictly Necessary Label"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Analytics Label"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Marketing Label"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Text Color"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Link Color"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Accept Background"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Accept Text Color"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Reject Background"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Reject Text Color"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Consent Expiry (days)"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Days the visitor choice is remembered before the banner is shown again."
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Consent Version"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Increase this number after changing the categories or the wording to ask every visitor for consent again."
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Show a cookie settings button"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "A small round button that lets visitors reopen the banner and change their choice. Hidden on phones so it cannot cover the bottom contact bar."
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Button Position"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Back to widget customization"
 msgstr ""
 
 #: mloun-side-contact.php
