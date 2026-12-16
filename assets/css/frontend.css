@@ -567,6 +567,24 @@
     animation: none;
 }
 
+/* ============================================================
+   v1.4.46 - Phone bottom bar: Back to Top is shown from CSS, not only from JS
+   ============================================================
+   In the bottom-bar layout the arrow is a permanent control, so the rule lives
+   here instead of waiting for the script to add .is-visible. With JS deferred or
+   delayed by a page optimiser (LiteSpeed "Delay JS", WP Rocket, Perfmatters…)
+   the arrow used to stay hidden until the first scroll event ran update().
+   Scoped to the bottom bar: the side-rail layout on phones (mlsc-mobile-side) and
+   every desktop width keep the scroll threshold. Declared after the centered
+   rules so it wins there too; an unlocked .mlsc-totop-locked still hides it. */
+@media (max-width: 768px) {
+    .mlsc:not(.mlsc-mobile-side) li.mlsc-totop-item {
+        visibility: visible;
+        opacity: 1;
+    }
+}
+
+
 /* On the mobile bar the tooltip belongs ABOVE the button, centred, with a
    downward arrow — left/right would push it off a narrow screen. */
 @media (max-width: 768px) {

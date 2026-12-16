@@ -4,7 +4,7 @@ Tags: floating contact, side contact, sticky contact, whatsapp chat, wechat cont
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.44
+Stable tag: 1.4.47
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,15 @@ Yes. Each WhatsApp and Telegram channel has its own prefilled message field. Vis
 6. Custom QR code/image on desktop
 
 == Changelog ==
+
+= 1.4.47 =
+* Changed: Back to Top now appears after a fixed 150 px of scrolling instead of 20% of the page height (it hides again below 120 px). Applies to the desktop side rail and to the phone "Same as desktop side rail" layout; the phone bottom bar keeps Back to Top visible at all times.
+
+= 1.4.46 =
+* Fixed: in the phone "Bottom bar" mobile layout the Back to Top arrow now shows from CSS the moment the page loads. When a site defers or delays JavaScript (LiteSpeed, WP Rocket, Perfmatters and similar), the arrow used to stay hidden until the first scroll event ran the script.
+
+= 1.4.45 =
+* Fixed: screen readers (and the Lighthouse / PageSpeed audit "Links do not have a discernible name") could not name the contact buttons when the hover label was set to a tooltip or hidden. Every channel link now carries its label as an aria-label, and the icon is hidden from assistive technology.
 
 = 1.4.44 =
 * Fixed: saving the settings from any step sent you back to step 1. The current step now travels with the form, so a save on the Cookie consent step returns to that same step.
@@ -291,6 +300,15 @@ Tested up to WordPress 7.1.
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.4.47 =
+Back to Top shows after 150 px of scroll (fixed) instead of 20% of the page.
+
+= 1.4.46 =
+Phone bottom bar: the Back to Top arrow appears right away, even when JavaScript is delayed.
+
+= 1.4.45 =
+Accessibility: the contact buttons now have accessible names for screen readers and Lighthouse.
 
 = 1.4.44 =
 Optional cookie consent banner: four positions, three styles, Google Consent Mode v2.

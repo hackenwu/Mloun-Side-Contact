@@ -184,10 +184,10 @@ $GLOBALS['__options']['mlsc_options']['items'][0] = array(
     'color'       => '#25D366',
 );
 ob_start(); mlsc_render_frontend(); $h4 = ob_get_clean();
-preg_match( '/mlsc-custom-icon"><img[^>]*alt="([^"]*)"/', $h4, $m4 );
+preg_match( '/mlsc-custom-icon"[^>]*><img[^>]*alt="([^"]*)"/', $h4, $m4 );
 chk('custom icon alt is rendered', isset( $m4[1] ) ? $m4[1] : 'MISSING', 'WhatsApp');
 chk('custom icon alt is never empty',
-    preg_match( '/mlsc-custom-icon"><img[^>]*alt=""[^>]*>/', $h4 ) ? 'PRESENT' : 'none', 'none');
+    preg_match( '/mlsc-custom-icon"[^>]*><img[^>]*alt=""[^>]*>/', $h4 ) ? 'PRESENT' : 'none', 'none');
 
 /* ============================================================
    3. Escaping and the save path

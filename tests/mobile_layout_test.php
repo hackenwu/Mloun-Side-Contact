@@ -242,7 +242,7 @@ chk('click handler is not guarded by isMobile',
 chk('click always locks the button out',
     ( false !== strpos( $fjsrc, 'setLocked(true);' ) ) ? 'yes' : 'no', 'yes');
 chk('threshold constants still drive the reveal',
-    ( false !== strpos( $fjsrc, 'SCROLL_THRESHOLD = 0.2' ) && false !== strpos( $fjsrc, 'HYSTERESIS = 0.03' ) ) ? 'yes' : 'no', 'yes');
+    ( false !== strpos( $fjsrc, 'SCROLL_SHOW_PX = 150' ) && false !== strpos( $fjsrc, 'SCROLL_HIDE_PX = 120' ) ) ? 'yes' : 'no', 'yes');
 chk('one helper owns the bottom-bar test',
     preg_match( '/function isPhoneBottomBar\(bar\)\s*\{[^}]*isMobile\(\)[^}]*mlsc-mobile-side[^}]*\}/s', $fjsrc ) ? 'yes' : 'no', 'yes');
 chk('body padding skips the side rail',
@@ -259,14 +259,14 @@ chk('pinned branch forces the button visible',
     preg_match( '/if \(\s*phoneBottomBar\(\)\s*\)\s*\{\s*hiding\s*=\s*false;\s*setLocked\(\s*false\s*\);\s*setVisible\(\s*true\s*\);/s', $fjsrc ) ? 'yes' : 'no', 'yes');
 chk('pinned branch returns before the threshold maths',
     ( preg_match( '/if \(\s*phoneBottomBar\(\)\s*\)\s*\{[^}]*return;/s', $fjsrc ) === 1
-      && strpos( $fjsrc, 'phoneBottomBar()' ) < strpos( $fjsrc, 'var ratio = max > 0' ) ) ? 'yes' : 'no', 'yes');
+      && strpos( $fjsrc, 'phoneBottomBar()' ) < strpos( $fjsrc, 'var want = shown' ) ) ? 'yes' : 'no', 'yes');
 chk('pinned branch clears a stale lock',
     preg_match( '/if \(\s*phoneBottomBar\(\)\s*\)\s*\{[^}]*setLocked\(\s*false\s*\)/s', $fjsrc ) ? 'yes' : 'no', 'yes');
 chk('click on the bottom bar does not hide it',
     preg_match( '/addEventListener\(\s*.click.,\s*function \(\s*event\s*\)\s*\{\s*event\.preventDefault\(\);.*?if \(\s*phoneBottomBar\(\)\s*\)\s*\{\s*scrollToTop\(\);\s*return;/s', $fjsrc ) ? 'yes' : 'no', 'yes');
 chk('side rail still locks itself out after a click',
     preg_match( '/if \(\s*phoneBottomBar\(\)\s*\)\s*\{\s*scrollToTop\(\);\s*return;\s*\}.*?hiding\s*=\s*true;/s', $fjsrc ) ? 'yes' : 'no', 'yes');
-chk('side rail still runs the ratio reveal',
+chk('side rail still runs the threshold reveal',
     ( false !== strpos( $fjsrc, 'var want = shown' ) && false !== strpos( $fjsrc, 'setVisible(want)' ) ) ? 'yes' : 'no', 'yes');
 chk('no leftover viewport-wide short-circuit',
     strpos( $fjsrc, 'isMobile() && bar && !bar.classList.contains' ) === false ? 'none' : 'PRESENT', 'none');
@@ -285,5 +285,17 @@ chk('rule scoped to the back-to-top item',
 chk('rule scoped to the bottom-bar layout only',
     ( false !== strpos( $totop_block, ':not(.mlsc-mobile-side)' ) ) ? 'yes' : 'no', 'yes');
 chk('caret follows the bubble', ( false !== strpos( $totop_block, 'right: 12px;' ) ) ? 'yes' : 'no', 'yes');
+
+echo "\n=== 11. PHONE BOTTOM BAR: BACK TO TOP SHOWN FROM CSS (NO JS) ===\n";
+// A page optimiser can defer / delay the script; the arrow must be there from CSS
+// the moment the page paints, not after the first scroll ran update().
+chk('bottom bar totop is visible from CSS without JS',
+    preg_match( '/@media \(max-width: 768px\) \{\s*\.mlsc:not\(\.mlsc-mobile-side\) li\.mlsc-totop-item \{\s*visibility: visible;\s*opacity: 1;/', $css ) ? 'yes' : 'no', 'yes');
+chk('rule sits after the centered override',
+    ( strpos( $css, 'v1.4.46' ) !== false && strpos( $css, 'v1.4.46' ) > strpos( $css, '.mlsc.mlsc-centered li.mlsc-totop-item {' ) ) ? 'yes' : 'no', 'yes');
+chk('side rail keeps the hidden default',
+    preg_match( '/\.mlsc li\.mlsc-totop-item \{[^}]*visibility: hidden;/', $css ) ? 'yes' : 'no', 'yes');
+chk('no !important override was reintroduced',
+    preg_match( '/totop-item[^{]*\{[^}]*visibility:\s*visible\s*!important/', $css ) ? 'PRESENT' : 'none', 'none');
 
 echo "\nFAILURES: $fail\n";

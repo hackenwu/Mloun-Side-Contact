@@ -2,14 +2,14 @@
  * Mloun Side Contact - Frontend JavaScript
  *
  * @package Mloun_Side_Contact
- * @version 1.4.44
+ * @version 1.4.47
  */
 
 (function () {
     'use strict';
 
-    var SCROLL_THRESHOLD = 0.2; // show Back to Top after 20% of the scrollable height
-    var HYSTERESIS = 0.03;      // dead band around the threshold so it cannot flutter
+    var SCROLL_SHOW_PX = 150;   // Back to Top appears once the page is scrolled 150 px
+    var SCROLL_HIDE_PX = 120;   // ... and hides again below 120 px (30 px dead band: no flutter)
     var MOBILE_QUERY = '(max-width: 768px)';
 
     function isMobile() {
@@ -218,15 +218,6 @@
             });
         }
 
-        function scrollableHeight() {
-            var doc = document.documentElement;
-            var full = Math.max(
-                doc.scrollHeight || 0,
-                document.body ? document.body.scrollHeight : 0
-            );
-            return Math.max(0, full - window.innerHeight);
-        }
-
         function update() {
             var y = currentY();
 
@@ -258,14 +249,12 @@
                 }
             }
 
-            var max = scrollableHeight();
-            var ratio = max > 0 ? (y / max) : 0;
-
-            // Appear exactly at the threshold; only the hiding side gets the dead band,
-            // so the button still cannot flutter but shows up the moment you cross 20%.
+            // Fixed pixel threshold (no longer a share of the page height): the arrow
+            // shows at 150 px of scroll and only hides again below 120 px, so the
+            // 30 px dead band keeps it from fluttering around the line.
             var want = shown
-                ? (ratio > (SCROLL_THRESHOLD - HYSTERESIS))
-                : (ratio >= SCROLL_THRESHOLD);
+                ? (y > SCROLL_HIDE_PX)
+                : (y >= SCROLL_SHOW_PX);
 
             setVisible(want);
             lastY = y;

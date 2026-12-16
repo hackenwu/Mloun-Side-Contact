@@ -114,6 +114,15 @@ restore_error_handler();
 chk('frontend: 3 buttons rendered', substr_count($fe,'class="item-inner'), 3);
 chk('frontend: no warnings', count($errs), 0);
 chk('frontend: wa.me link', (strpos($fe,'https://wa.me/8613800000000')!==false)?'yes':'no','yes');
+// Accessibility: in tooltip / none label modes the .text span is hidden by CSS, so the
+// links had no accessible name at all (Lighthouse "link lacks a recognizable name").
+preg_match_all('/<(?:a|span)[^>]*class="item-inner[^"]*"[^>]*>/', $fe, $__im);
+$__unnamed = 0;
+foreach ($__im[0] as $__tag) { if (strpos($__tag, 'aria-label="') === false) { $__unnamed++; } }
+chk('a11y: no channel link without an accessible name', $__unnamed, 0);
+chk('a11y: link name is the channel label', substr_count($fe, 'aria-label="WhatsApp"'), 1);
+chk('a11y: phone link name', substr_count($fe, 'aria-label="Phone Call"'), 1);
+chk('a11y: channel icons are aria-hidden', substr_count($fe, 'class="mlsc-svg-icon" aria-hidden="true"'), 3);
 chk('frontend: t.me link', (strpos($fe,'https://t.me/mloun')!==false)?'yes':'no','yes');
 chk('frontend: tel link', (strpos($fe,'tel:+8613900000000')!==false)?'yes':'no','yes');
 

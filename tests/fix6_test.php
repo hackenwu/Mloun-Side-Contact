@@ -199,10 +199,12 @@ foreach (array('bubble-dots','bubble-lang','bubble-smile') as $ic) {
 }
 chk('close icon absent from svg table', strpos(file_get_contents($argv[1]), "'close' => '<svg")===false?'none':'PRESENT','none');
 
-echo "\n=== 14. BACK TO TOP AT 20% ===\n";
+echo "\n=== 14. BACK TO TOP AT 150 PX ===\n";
 $fjs = file_get_contents(dirname($argv[1]) . '/assets/js/frontend.js');
-chk('threshold is 0.2', preg_match('/SCROLL_THRESHOLD\s*=\s*0\.2;/', $fjs) ? 'yes' : 'no', 'yes');
-chk('no 0.5 threshold left', preg_match('/SCROLL_THRESHOLD\s*=\s*0\.5;/', $fjs) ? 'PRESENT' : 'none', 'none');
+chk('show threshold is 150 px', preg_match('/SCROLL_SHOW_PX\s*=\s*150;/', $fjs) ? 'yes' : 'no', 'yes');
+chk('hide threshold is 120 px', preg_match('/SCROLL_HIDE_PX\s*=\s*120;/', $fjs) ? 'yes' : 'no', 'yes');
+chk('old percentage threshold is gone', preg_match('/SCROLL_THRESHOLD|HYSTERESIS/', $fjs) ? 'PRESENT' : 'none', 'none');
+chk('reveal compares scrollY to the pixel constants', preg_match('/var want = shown\s*\?\s*\(y > SCROLL_HIDE_PX\)\s*:\s*\(y >= SCROLL_SHOW_PX\);/', $fjs) ? 'yes' : 'no', 'yes');
 
 echo "\n=== 12. ICON PICKER UI ===\n";
 chk('has visible label per tile', substr_count($pg, 'mlsc-icon-choice-label', 0), 15);

@@ -3,7 +3,7 @@
  * Plugin Name:       Mloun Side Contact – Floating Contact Buttons for online chat, WeChat & Phone
  * Plugin URI:        https://wordpress.org/plugins/mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone/
  * Description:       A fully functional side-hover slide-out plugin that supports multiple contact methods.
- * Version:           1.4.44
+ * Version:           1.4.47
  * Requires at least: 5.0
  * Requires PHP:      7.4
  * Author:            <a href="https://mloun.cn/">Mloun</a>
@@ -18,7 +18,7 @@ if ( defined( 'MLSC_VERSION' ) ) {
     return;
 }
 
-define( 'MLSC_VERSION', '1.4.44' );
+define( 'MLSC_VERSION', '1.4.47' );
 define( 'MLSC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MLSC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -2126,8 +2126,8 @@ function mlsc_render_widget( $options ) {
                         data-mlsc-tooltip-pos="<?php echo esc_attr( $tooltip_pos ); ?>"
                         aria-expanded="<?php echo 'closed' === $collapse_mode ? 'false' : 'true'; ?>"
                         aria-label="<?php echo esc_attr( $label_closed ); ?>">
-                    <span class="mlsc-svg-icon mlsc-toggle-when-closed"><?php echo wp_kses( mlsc_get_svg_icon( $icon_closed ), mlsc_svg_allowed_tags() ); ?></span>
-                    <span class="mlsc-svg-icon mlsc-toggle-when-open"><?php echo wp_kses( mlsc_get_svg_icon( $icon_open ), mlsc_svg_allowed_tags() ); ?></span>
+                    <span class="mlsc-svg-icon mlsc-toggle-when-closed" aria-hidden="true"><?php echo wp_kses( mlsc_get_svg_icon( $icon_closed ), mlsc_svg_allowed_tags() ); ?></span>
+                    <span class="mlsc-svg-icon mlsc-toggle-when-open" aria-hidden="true"><?php echo wp_kses( mlsc_get_svg_icon( $icon_open ), mlsc_svg_allowed_tags() ); ?></span>
                     <?php // Real text nodes, not CSS content: page translators (TranslatePress, WPML) can only see text. ?>
                     <span class="mlsc-tip mlsc-tip-closed"><?php echo esc_html( $label_closed ); ?></span>
                     <span class="mlsc-tip mlsc-tip-open"><?php echo esc_html( $label_open ); ?></span>
@@ -2177,7 +2177,11 @@ function mlsc_render_widget( $options ) {
                     $li_class .= ' mlsc-hide-mobile';
                 }
                 $li_class = trim( $li_class );
-                $tail_attr = $is_tail ? ' data-mlsc-totop="1" aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '"' : '';
+                // Accessible name: in tooltip / none label modes the text span is hidden by
+                // CSS, so a screen reader (and Lighthouse "link lacks a recognizable name")
+                // got an empty link. The label becomes the aria-label; the icons are hidden.
+                $aria_attr = '' !== $label ? ' aria-label="' . esc_attr( $label ) . '"' : '';
+                $tail_attr = $is_tail ? ' data-mlsc-totop="1" title="' . esc_attr( $label ) . '"' : '';
 
                 // Place the fold toggle directly above Back to Top.
                 if ( '' !== $toggle_html && $is_tail && ! $toggle_done ) {
@@ -2186,12 +2190,12 @@ function mlsc_render_widget( $options ) {
                 }
                 ?>
             <li class="<?php echo esc_attr( $li_class ); ?>">
-                <<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> class="item-inner <?php echo esc_attr( $hover_class ); ?><?php echo ! empty( $item['css_class'] ) ? ' ' . esc_attr( $item['css_class'] ) : ''; ?>"<?php echo $href_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> style="<?php echo esc_attr( $item_style ); ?>" data-hover="<?php echo esc_attr( $hover_bg ); ?>"<?php echo ( 'a' === $tag ) ? $target : ''; // phpcs:ignore ?><?php echo $tail_attr; // phpcs:ignore ?><?php echo $tooltip; // phpcs:ignore ?>>
+                <<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> class="item-inner <?php echo esc_attr( $hover_class ); ?><?php echo ! empty( $item['css_class'] ) ? ' ' . esc_attr( $item['css_class'] ) : ''; ?>"<?php echo $href_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> style="<?php echo esc_attr( $item_style ); ?>" data-hover="<?php echo esc_attr( $hover_bg ); ?>"<?php echo ( 'a' === $tag ) ? $target : ''; // phpcs:ignore ?><?php echo $aria_attr; // phpcs:ignore ?><?php echo $tail_attr; // phpcs:ignore ?><?php echo $tooltip; // phpcs:ignore ?>>
                     <?php if ( '' !== $custom ) : ?>
                         <?php // Same wrapper as the built-in SVGs, so an uploaded image gets identical centring. ?>
-                        <span class="mlsc-svg-icon mlsc-custom-icon"><img src="<?php echo esc_url( $custom ); ?>" alt="<?php echo esc_attr( mlsc_image_alt( $custom, $label, isset( $item['img_alt'] ) ? $item['img_alt'] : '' ) ); ?>"></span>
+                        <span class="mlsc-svg-icon mlsc-custom-icon" aria-hidden="true"><img src="<?php echo esc_url( $custom ); ?>" alt="<?php echo esc_attr( mlsc_image_alt( $custom, $label, isset( $item['img_alt'] ) ? $item['img_alt'] : '' ) ); ?>"></span>
                     <?php else : ?>
-                        <span class="mlsc-svg-icon"><?php echo wp_kses( mlsc_get_svg_icon( $icon_key ), mlsc_svg_allowed_tags() ); ?></span>
+                        <span class="mlsc-svg-icon" aria-hidden="true"><?php echo wp_kses( mlsc_get_svg_icon( $icon_key ), mlsc_svg_allowed_tags() ); ?></span>
                     <?php endif; ?>
                     <span class="text"><?php echo esc_html( $label ); ?></span>
                 </<?php echo $tag; // phpcs:ignore ?>>
