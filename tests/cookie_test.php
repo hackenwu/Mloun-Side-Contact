@@ -223,6 +223,8 @@ $GLOBALS['__options']['mlsc_cookie'] = array( 'enabled' => 1, 'reopen_button' =>
 ob_start(); mlsc_cookie_render(); $h3 = ob_get_clean();
 chk('reopen button printed when enabled', false !== strpos($h3, 'class="mlsc-cookie-reopen mlsc-cookie-reopen-bottom-right"') ? 'yes' : 'no', 'yes');
 chk('reopen button starts hidden', false !== strpos($h3, 'data-mlsc-cookie="open"') && false !== strpos($h3, ' hidden>') ? 'yes' : 'no', 'yes');
+chk('reopen control is an anchor, not a button', ( false !== strpos( $h3, '<a href="#" role="button" class="mlsc-cookie-reopen' ) && false === strpos( $h3, '<button type="button" class="mlsc-cookie-reopen' ) ) ? 'yes' : 'no', 'yes');
+chk('reopen anchor is closed properly', false !== strpos( $h3, '</svg></a>' ) ? 'yes' : 'no', 'yes');
 $GLOBALS['__options']['mlsc_cookie'] = array( 'enabled' => 1, 'reopen_button' => 0 );
 ob_start(); mlsc_cookie_render(); $h4 = ob_get_clean();
 chk('reopen button absent when disabled', false === strpos($h4, 'mlsc-cookie-reopen') ? 'yes' : 'no', 'yes');
@@ -286,6 +288,9 @@ chk('bar bottom is read with the open class off', false !== strpos($js, "root.cl
 chk('banner stacks above floating widgets', false !== strpos($css, 'z-index: 999999;') ? 'yes' : 'no', 'yes');
 chk('script reserves page padding for the banner', false !== strpos($js, 'cookieVisibleHeight()') ? 'yes' : 'no', 'yes');
 chk('script initialises the banner on boot', false !== strpos($js, 'initCookieBanner();') ? 'yes' : 'no', 'yes');
+chk('reopen placement cannot be overridden by theme CSS', preg_match( '/\.mlsc-cookie-reopen \{[^}]*position:\s*fixed\s*!important/s', $css ) ? 'yes' : 'no', 'yes');
+chk('reopen offsets carry !important', preg_match( '/\.mlsc-cookie-reopen-bottom-left \{\s*left:\s*16px\s*!important/', $css ) ? 'yes' : 'no', 'yes');
+chk('reopen click does not jump to the top', preg_match( '/if \(reopen\).*?addEventListener\(\s*.click.,\s*function \(event\)[^}]*preventDefault\(\);[^}]*showBanner\(\);/s', $js ) ? 'yes' : 'no', 'yes');
 chk('phone bottom bar: notice sits above the bar', false !== strpos($js, 'mlsc-cookie-abovebar') ? 'yes' : 'no', 'yes');
 chk('phone bottom bar detected through isPhoneBottomBar', false !== strpos($js, 'isPhoneBottomBar(bar)') ? 'yes' : 'no', 'yes');
 chk('above-bar CSS rule exists', false !== strpos($css, 'html.mlsc-cookie-abovebar .mlsc-cookie:not(.mlsc-cookie-pos-top-bar)') ? 'yes' : 'no', 'yes');

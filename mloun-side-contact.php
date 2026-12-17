@@ -3,7 +3,7 @@
  * Plugin Name:       Mloun Side Contact – Floating Contact Buttons for online chat, WeChat & Phone
  * Plugin URI:        https://wordpress.org/plugins/mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone/
  * Description:       A fully functional side-hover slide-out plugin that supports multiple contact methods.
- * Version:           1.4.47
+ * Version:           1.4.49
  * Requires at least: 5.0
  * Requires PHP:      7.4
  * Author:            <a href="https://mloun.cn/">Mloun</a>
@@ -18,7 +18,7 @@ if ( defined( 'MLSC_VERSION' ) ) {
     return;
 }
 
-define( 'MLSC_VERSION', '1.4.47' );
+define( 'MLSC_VERSION', '1.4.49' );
 define( 'MLSC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MLSC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -757,7 +757,7 @@ function mlsc_cookie_render() {
         $bg         = preg_match( '/^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', (string) $settings['bg'] ) ? $settings['bg'] : '#ffffff';
         $fg         = preg_match( '/^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', (string) $settings['fg'] ) ? $settings['fg'] : '#1f2937';
         printf(
-            '<button type="button" class="mlsc-cookie-reopen mlsc-cookie-reopen-%1$s" data-mlsc-cookie="open" aria-label="%2$s" title="%2$s" style="background:%3$s;color:%4$s;" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.95 10.99c-1.79-.03-3.7-1.95-2.68-4.22-2.97 1-5.78-1.59-5.19-4.56C7.11 2.03 2 6.52 2 12c0 5.52 4.48 10 10 10 5.48 0 9.97-5.11 9.95-11.01zM8.5 15.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 1c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm3-6c-.83 0-1.5-.67-1.5-1.5S15.17 7.5 16 7.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></button>',
+            '<a href="#" role="button" class="mlsc-cookie-reopen mlsc-cookie-reopen-%1$s" data-mlsc-cookie="open" aria-label="%2$s" title="%2$s" style="background:%3$s;color:%4$s;" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.95 10.99c-1.79-.03-3.7-1.95-2.68-4.22-2.97 1-5.78-1.59-5.19-4.56C7.11 2.03 2 6.52 2 12c0 5.52 4.48 10 10 10 5.48 0 9.97-5.11 9.95-11.01zM8.5 15.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 1c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm3-6c-.83 0-1.5-.67-1.5-1.5S15.17 7.5 16 7.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></a>',
             esc_attr( $reopen_pos ),
             esc_attr__( 'Cookie settings', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ),
             esc_attr( $bg ),

@@ -1112,21 +1112,35 @@
 
 /* Small button that reopens the banner after a choice was made. */
 .mlsc-cookie-reopen {
-    position: fixed;
+    /* It is an <a> element (theme rules aimed at <button> cannot touch it) and every
+       placement value carries !important, so theme link styles (display, position,
+       float, text-indent, transform…) cannot push it out of its corner either. */
+    position: fixed !important;
     z-index: 999998;
-    left: auto;
-    bottom: 16px;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 16px !important;
+    float: none !important;
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
     width: 36px !important;
     height: 36px !important;
     min-width: 0 !important;
+    max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
-    border: 0;
+    border: 0 !important;
     border-radius: 50% !important;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    text-decoration: none !important;
+    text-indent: 0 !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+    transform: none !important;
     cursor: pointer;
 }
 
@@ -1135,11 +1149,11 @@
 }
 
 .mlsc-cookie-reopen-bottom-left {
-    left: 16px;
+    left: 16px !important;
 }
 
 .mlsc-cookie-reopen-bottom-right {
-    right: 16px;
+    right: 16px !important;
 }
 
 /* Keep the contact bar above the banner while the banner is on screen.

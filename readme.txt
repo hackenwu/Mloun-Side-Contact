@@ -4,7 +4,7 @@ Tags: floating contact, side contact, sticky contact, whatsapp chat, wechat cont
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.47
+Stable tag: 1.4.49
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,12 @@ Yes. Each WhatsApp and Telegram channel has its own prefilled message field. Vis
 6. Custom QR code/image on desktop
 
 == Changelog ==
+
+= 1.4.49 =
+* Changed: the small "Cookie settings" reopen control is now an <a role="button"> element whose position and offsets carry !important, so theme styles written for <button> or links can no longer move it out of its corner or restyle it.
+
+= 1.4.48 =
+* Fixed: while the cookie banner or the phone bottom bar was open, the space reserved for it was added as padding on <body>, which showed up as a blank band below the footer. The space is now added inside the footer itself, so the footer background runs to the bottom edge; themes without a footer element keep the old body padding.
 
 = 1.4.47 =
 * Changed: Back to Top now appears after a fixed 150 px of scrolling instead of 20% of the page height (it hides again below 120 px). Applies to the desktop side rail and to the phone "Same as desktop side rail" layout; the phone bottom bar keeps Back to Top visible at all times.
@@ -300,6 +306,12 @@ Tested up to WordPress 7.1.
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.4.49 =
+The Cookie settings reopen button now keeps its position whatever the theme does to buttons or links.
+
+= 1.4.48 =
+No more blank band under the footer while the cookie banner or phone bottom bar is open.
 
 = 1.4.47 =
 Back to Top shows after 150 px of scroll (fixed) instead of 20% of the page.

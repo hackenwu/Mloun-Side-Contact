@@ -366,6 +366,9 @@ chk('measures the real bar height', strpos($fjs, "bar.getBoundingClientRect().he
 chk('skips when the bar is display:none', strpos($fjs, "'none' !== window.getComputedStyle(bar).display") !== false ? 'yes' : 'no', 'yes');
 chk('restores the site own padding on desktop', strpos($fjs, 'bodyPaddingBefore') !== false ? 'yes' : 'no', 'yes');
 chk('adds clearance below the bar', strpos($fjs, 'Math.round(height) + 8') !== false ? 'yes' : 'no', 'yes');
+chk('reserved space goes on the footer, not on body', ( strpos( $fjs, 'function bottomFooter()' ) !== false && strpos( $fjs, 'footerTarget.style.paddingBottom' ) !== false ) ? 'yes' : 'no', 'yes');
+chk('footer own padding is remembered', strpos( $fjs, 'footerPaddingBefore' ) !== false ? 'yes' : 'no', 'yes');
+chk('falls back to body padding without a footer', strpos( $fjs, 'footerTarget = bottomFooter() || false' ) !== false ? 'yes' : 'no', 'yes');
 
 echo "\n=== 25. CUSTOM ICON CENTRING ===\n";
 $ci = mlsc_get_defaults();

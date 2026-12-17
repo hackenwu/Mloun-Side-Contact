@@ -2,7 +2,7 @@
  * Mloun Side Contact - Frontend JavaScript
  *
  * @package Mloun_Side_Contact
- * @version 1.4.47
+ * @version 1.4.49
  */
 
 (function () {
@@ -66,11 +66,44 @@
     }
 
     /**
-     * On phones the bar is pinned to the bottom edge, so the end of the page would
-     * sit underneath it. Reserve exactly the bar's height instead of covering the
-     * footer. The site's own inline padding is remembered and restored on desktop.
+     * Phone bottom bar: the bar is pinned to the bottom edge, so the end of the page
+     * would sit underneath it. The cookie banner is fixed to the bottom edge as well.
+     *
+     * The reserved height goes on the FOOTER, not on <body>: padding on <body> shows
+     * up as a blank band under the footer (a strip in the page background below the
+     * footer's own background), while padding inside the footer keeps the footer's
+     * background running all the way to the bottom edge. Themes without a footer
+     * element fall back to <body>. The site's own padding is remembered and restored
+     * when nothing needs the space any more.
      */
     var bodyPaddingBefore = null;
+    var footerPaddingBefore = null;
+    var footerInlineBefore = null;
+    var footerTarget = null;
+
+    /**
+     * The footer element closest to the bottom of the document. Chosen by document
+     * position (not by order in the selector list), so a blog post's
+     * <footer class="entry-footer"> never wins over the real site footer.
+     */
+    function bottomFooter() {
+        var list = document.querySelectorAll(
+            'footer, #colophon, #footer, .site-footer, .footer-container, .elementor-location-footer, .wd-footer'
+        );
+        var best = null;
+        var max = -1;
+
+        each(list, function (el) {
+            var rect = el.getBoundingClientRect();
+            var bottom = rect.bottom + currentY();
+            if (bottom > max) {
+                max = bottom;
+                best = el;
+            }
+        });
+
+        return best;
+    }
 
     function reserveBottomSpace() {
         var body = document.body;
@@ -97,8 +130,28 @@
         // the last lines of the page are never covered.
         height += cookieVisibleHeight();
 
-        body.style.paddingBottom = height > 0
-            ? (Math.round(height) + 8) + 'px'
+        var extra = height > 0 ? Math.round(height) + 8 : 0;
+
+        if (null === footerTarget) {
+            footerTarget = bottomFooter() || false;
+        }
+
+        if (footerTarget) {
+            if (null === footerPaddingBefore) {
+                footerPaddingBefore = parseFloat(window.getComputedStyle(footerTarget).paddingBottom) || 0;
+                footerInlineBefore = footerTarget.style.paddingBottom || '';
+            }
+
+            // Keep <body> clean: padding there is what showed as a blank band.
+            body.style.paddingBottom = bodyPaddingBefore;
+            footerTarget.style.paddingBottom = extra > 0
+                ? (footerPaddingBefore + extra) + 'px'
+                : footerInlineBefore;
+            return;
+        }
+
+        body.style.paddingBottom = extra > 0
+            ? extra + 'px'
             : bodyPaddingBefore;
     }
 
@@ -562,7 +615,9 @@
         });
 
         if (reopen) {
-            reopen.addEventListener('click', function () {
+            reopen.addEventListener('click', function (event) {
+                // The reopen control is an <a href="#">: keep the page from jumping up.
+                event.preventDefault();
                 showBanner();
             });
         }
