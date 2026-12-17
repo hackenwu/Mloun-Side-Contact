@@ -4,7 +4,7 @@ Tags: floating contact, side contact, sticky contact, whatsapp chat, wechat cont
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.49
+Stable tag: 1.4.51
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,12 @@ Yes. Each WhatsApp and Telegram channel has its own prefilled message field. Vis
 6. Custom QR code/image on desktop
 
 == Changelog ==
+
+= 1.4.51 =
+* Changed: the cookie consent banner no longer reserves space at the bottom of the page. That reservation pushed the footer up and showed a blank band (or an empty stretched footer) underneath it; the banner now simply floats over the page like a normal cookie notice. The space reserved for the phone bottom contact bar is unchanged.
+
+= 1.4.50 =
+* Fixed: on themes whose <footer> element is white and paints the visible footer background on an inner container (Woodmart + Elementor footer templates), the space reserved for the cookie banner or the phone bottom bar was added to the white <footer>, so a white band still showed under the footer. The padding now goes on the box that actually paints the footer background.
 
 = 1.4.49 =
 * Changed: the small "Cookie settings" reopen control is now an <a role="button"> element whose position and offsets carry !important, so theme styles written for <button> or links can no longer move it out of its corner or restyle it.
@@ -306,6 +312,12 @@ Tested up to WordPress 7.1.
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.4.51 =
+Cookie banner floats over the page again — no blank band and no stretched footer.
+
+= 1.4.50 =
+No more white band under the footer on page-builder footers (Woodmart + Elementor).
 
 = 1.4.49 =
 The Cookie settings reopen button now keeps its position whatever the theme does to buttons or links.

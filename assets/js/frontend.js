@@ -2,7 +2,7 @@
  * Mloun Side Contact - Frontend JavaScript
  *
  * @package Mloun_Side_Contact
- * @version 1.4.49
+ * @version 1.4.51
  */
 
 (function () {
@@ -105,6 +105,71 @@
         return best;
     }
 
+    /**
+     * The box that actually paints the footer's bottom edge. Page-builder footers
+     * (Woodmart + Elementor and friends) often keep the <footer> element itself
+     * white and paint the visible background on an inner container, so padding on
+     * the <footer> still showed a white band underneath — the padding has to go on
+     * the painted container instead. Candidates: the footer itself plus every
+     * descendant with a background colour or image. The one that reaches lowest
+     * wins; ties go to the widest box, then the deepest one.
+     */
+    function footerPaintTarget(footer) {
+        if (!footer) {
+            return null;
+        }
+
+        var list = [footer].concat(Array.prototype.slice.call(footer.querySelectorAll('*')));
+        var best = footer;
+        var bestBottom = -Infinity;
+        var bestWidth = -1;
+        var bestDepth = -1;
+
+        each(list, function (el) {
+            var cs = window.getComputedStyle(el);
+            var bg = cs.backgroundColor;
+            var img = cs.backgroundImage;
+            var painted = (bg && 'rgba(0, 0, 0, 0)' !== bg && 'transparent' !== bg) || (img && 'none' !== img);
+
+            if (!painted) {
+                return;
+            }
+
+            var rect = el.getBoundingClientRect();
+
+            if (rect.height < 1 || rect.width < 1) {
+                return;
+            }
+
+            var bottom = rect.bottom + currentY();
+            var depth = 0;
+            var p = el;
+
+            while (p && p !== footer) {
+                depth++;
+                p = p.parentElement;
+            }
+
+            var better = false;
+
+            if (bottom > bestBottom + 2) {
+                better = true;
+            } else if (Math.abs(bottom - bestBottom) <= 2) {
+                better = rect.width > bestWidth + 2
+                    || (Math.abs(rect.width - bestWidth) <= 2 && depth > bestDepth);
+            }
+
+            if (better) {
+                best = el;
+                bestBottom = bottom;
+                bestWidth = rect.width;
+                bestDepth = depth;
+            }
+        });
+
+        return best;
+    }
+
     function reserveBottomSpace() {
         var body = document.body;
 
@@ -126,14 +191,20 @@
             height = bar.getBoundingClientRect().height;
         }
 
-        // The cookie banner is fixed to the bottom edge too: pad for it as well so
-        // the last lines of the page are never covered.
-        height += cookieVisibleHeight();
+        // The cookie banner is deliberately NOT reserved here: it is a first-visit
+        // overlay the visitor dismisses. Padding the page/footer for it only showed
+        // a blank band under the footer (or stretched the footer with empty space),
+        // so it simply floats over the page like any cookie notice.
+        // Only the permanent phone bottom bar above gets the reserved space.
 
         var extra = height > 0 ? Math.round(height) + 8 : 0;
 
         if (null === footerTarget) {
-            footerTarget = bottomFooter() || false;
+            var footerEl = bottomFooter();
+
+            // Pad the box that paints the footer background (it may be an inner
+            // container); fall back to the <footer> element itself.
+            footerTarget = footerEl ? (footerPaintTarget(footerEl) || footerEl) : false;
         }
 
         if (footerTarget) {

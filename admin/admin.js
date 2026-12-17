@@ -5,7 +5,7 @@
  * then keeps a live preview of the generated link so the URL can never be mistyped.
  *
  * @package Mloun_Side_Contact
- * @version 1.4.49
+ * @version 1.4.51
  */
 
 jQuery( document ).ready( function ( $ ) {

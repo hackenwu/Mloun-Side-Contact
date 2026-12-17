@@ -286,7 +286,7 @@ chk('script forwards Consent Mode v2', false !== strpos($js, "window.gtag('conse
 chk('script shifts the contact bar with the banner height', false !== strpos($js, '--mlsc-cookie-h') ? 'yes' : 'no', 'yes');
 chk('bar bottom is read with the open class off', false !== strpos($js, "root.classList.remove('mlsc-cookie-open')") ? 'yes' : 'no', 'yes');
 chk('banner stacks above floating widgets', false !== strpos($css, 'z-index: 999999;') ? 'yes' : 'no', 'yes');
-chk('script reserves page padding for the banner', false !== strpos($js, 'cookieVisibleHeight()') ? 'yes' : 'no', 'yes');
+chk('banner no longer reserves page padding (no blank band under the footer)', false === strpos($js, 'height += cookieVisibleHeight()') ? 'yes' : 'no', 'yes');
 chk('script initialises the banner on boot', false !== strpos($js, 'initCookieBanner();') ? 'yes' : 'no', 'yes');
 chk('reopen placement cannot be overridden by theme CSS', preg_match( '/\.mlsc-cookie-reopen \{[^}]*position:\s*fixed\s*!important/s', $css ) ? 'yes' : 'no', 'yes');
 chk('reopen offsets carry !important', preg_match( '/\.mlsc-cookie-reopen-bottom-left \{\s*left:\s*16px\s*!important/', $css ) ? 'yes' : 'no', 'yes');

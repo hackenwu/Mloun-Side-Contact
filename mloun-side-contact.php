@@ -3,7 +3,7 @@
  * Plugin Name:       Mloun Side Contact – Floating Contact Buttons for online chat, WeChat & Phone
  * Plugin URI:        https://wordpress.org/plugins/mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone/
  * Description:       A fully functional side-hover slide-out plugin that supports multiple contact methods.
- * Version:           1.4.49
+ * Version:           1.4.51
  * Requires at least: 5.0
  * Requires PHP:      7.4
  * Author:            <a href="https://mloun.cn/">Mloun</a>
@@ -18,7 +18,7 @@ if ( defined( 'MLSC_VERSION' ) ) {
     return;
 }
 
-define( 'MLSC_VERSION', '1.4.49' );
+define( 'MLSC_VERSION', '1.4.51' );
 define( 'MLSC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MLSC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 

@@ -368,7 +368,9 @@ chk('restores the site own padding on desktop', strpos($fjs, 'bodyPaddingBefore'
 chk('adds clearance below the bar', strpos($fjs, 'Math.round(height) + 8') !== false ? 'yes' : 'no', 'yes');
 chk('reserved space goes on the footer, not on body', ( strpos( $fjs, 'function bottomFooter()' ) !== false && strpos( $fjs, 'footerTarget.style.paddingBottom' ) !== false ) ? 'yes' : 'no', 'yes');
 chk('footer own padding is remembered', strpos( $fjs, 'footerPaddingBefore' ) !== false ? 'yes' : 'no', 'yes');
-chk('falls back to body padding without a footer', strpos( $fjs, 'footerTarget = bottomFooter() || false' ) !== false ? 'yes' : 'no', 'yes');
+chk('falls back to body padding without a footer', strpos( $fjs, 'footerEl ? (footerPaintTarget(footerEl) || footerEl) : false' ) !== false ? 'yes' : 'no', 'yes');
+chk('pads the box that paints the footer background', ( strpos( $fjs, 'function footerPaintTarget(footer)' ) !== false && strpos( $fjs, 'footerPaintTarget(footerEl)' ) !== false ) ? 'yes' : 'no', 'yes');
+chk('paint target prefers the widest, then the deepest box', ( strpos( $fjs, 'rect.width > bestWidth + 2' ) !== false && strpos( $fjs, 'depth > bestDepth' ) !== false ) ? 'yes' : 'no', 'yes');
 
 echo "\n=== 25. CUSTOM ICON CENTRING ===\n";
 $ci = mlsc_get_defaults();
