@@ -4,7 +4,7 @@ define('ABSPATH', __DIR__ . '/');
 
 $GLOBALS['__options'] = array();
 
-function add_action(){} function add_filter(){} function apply_filters($h,$v){ return 'mlsc_allow_javascript_links' === $h && ! empty( $GLOBALS['__allow_js'] ) ? true : $v; }
+function add_action(){} function add_filter(){} function apply_filters($h,$v){ return ( 'mlsc_allow_javascript_links' === $h && isset( $GLOBALS['__allow_js'] ) ) ? $GLOBALS['__allow_js'] : $v; }
 
 function plugin_dir_path($f){ return dirname($f).'/'; } function plugin_dir_url($f){ return ''; }
 

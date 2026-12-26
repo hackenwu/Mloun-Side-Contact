@@ -41,6 +41,7 @@ SUITES = [
     "mobile_layout_test.php",
     "alt_test.php",
     "cookie_test.php",
+    "inline_css_test.php",
 ]
 
 PHP_CANDIDATES = [

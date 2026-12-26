@@ -23,7 +23,7 @@ function sanitize_hex_color($s){ $s=trim((string)$s); return preg_match('/^#([A-
 function wp_parse_args($a,$d){ if(!is_array($a))$a=array(); return array_merge($d,$a); }
 function checked($a,$b=true,$e=true){ $r=((string)$a===(string)$b)?' checked="checked"':''; if($e)echo $r; return $r; }
 function selected($a,$b=true,$e=true){ $r=((string)$a===(string)$b)?' selected="selected"':''; if($e)echo $r; return $r; }
-function wp_enqueue_style(){} function wp_enqueue_script(){} function wp_register_script(){} function wp_localize_script(){}
+function wp_enqueue_style(){} function wp_register_style(){} function wp_enqueue_script(){} function wp_register_script(){} function wp_localize_script(){}
 function wp_add_inline_script(){} function wp_json_encode($d){ return json_encode($d); }
 function wp_add_inline_style($h,$c){ $GLOBALS['__css'] .= $c; }
 function current_user_can(){ return true; } function settings_errors(){} function submit_button(){}

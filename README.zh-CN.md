@@ -16,6 +16,7 @@ WordPress 悬浮联系条插件 —— 支持 WhatsApp、微信、Telegram、电
 - **全套样式** —— 图标或文字按钮、三档尺寸、品牌色、单渠道配色、文字展开方向
 - **可翻译** —— 所有文案都是真实文本节点，TranslatePress、WPML、Polylang 都能抓取；内置简体中文语言包
 - **不依赖 jQuery、无需构建** —— 原生 JS + CSS，只在前台加载
+- **无阻塞渲染的 CSS** —— 挂件样式表默认压缩后直接内联在页面头部（gzip 约 3.7 KB），不产生阻塞请求；可在 Step 2 → Performance 改回可缓存的外部文件
 
 ## 安装
 
@@ -58,10 +59,12 @@ zip -r mloun-side-contact.zip . -x "tests/*" -x "*.py" -x ".git/*"
 mloun-side-contact.php    插件入口、设置、渠道注册、渲染
 admin/admin.css|js        后台设置页资源
 assets/css/frontend.css   挂件本身
+assets/css/*.min.css      由 build-css.py 生成（开启内联时使用）
 assets/js/frontend.js     折叠展开、二维码面板、点击统计钩子
 languages/                .pot、zh_CN .po/.mo
 tests/                    PHP 回归测试（按修复批次分组）
 build-i18n.py             从源码重建 .pot/.po/.mo
+build-css.py              将 frontend.css 压缩成 frontend.min.css
 build-zip.py              生成用于分发/发布的 zip
 run-tests.py              跑全部测试 + php -l + 版本一致性检查
 ```

@@ -1,7 +1,7 @@
 <?php
 define('ABSPATH', __DIR__ . '/');
 $GLOBALS['__options'] = array();
-function add_action(){} function add_filter(){} function apply_filters($h,$v){ return 'mlsc_allow_javascript_links' === $h && ! empty( $GLOBALS['__allow_js'] ) ? true : $v; }
+function add_action(){} function add_filter(){} function apply_filters($h,$v){ return ( 'mlsc_allow_javascript_links' === $h && isset( $GLOBALS['__allow_js'] ) ) ? $GLOBALS['__allow_js'] : $v; }
 function plugin_dir_path($f){ return dirname($f).'/'; } function plugin_dir_url($f){ return ''; }
 function plugins_url($p='',$f=''){ return ''; } function plugin_basename($f){ return ''; }
 function get_option($k,$d=false){ return array_key_exists($k,$GLOBALS['__options'])?$GLOBALS['__options'][$k]:$d; }
@@ -36,14 +36,14 @@ $fail=0;
 function chk($n,$g,$w){ global $fail; $ok=((string)$g===(string)$w); printf("  [%s] %s\n",$ok?'PASS':'FAIL',$n); if(!$ok){echo "        got : ".var_export($g,true)."\n        want: ".var_export($w,true)."\n"; $fail++;} }
 
 echo "=== 1. LINK OVERRIDE ACCEPTS WIDGET SCRIPTS + ANCHORS ===\n";
-chk('javascript: refused by default (click-to-run XSS hardening)',
+chk('javascript: accepted by default (documented widget script use)',
+    mlsc_sanitize_link_override('javascript:void(Tawk_API.toggle())'),
+    'javascript:void(Tawk_API.toggle())');
+$GLOBALS['__allow_js'] = false; // simulate add_filter( 'mlsc_allow_javascript_links', '__return_false' )
+chk('javascript: refused when a site opts out through the filter',
     mlsc_sanitize_link_override('javascript:void(Tawk_API.toggle())'),
     '');
 $GLOBALS['__allow_js'] = true;
-chk('javascript: allowed once mlsc_allow_javascript_links opts in',
-    mlsc_sanitize_link_override('javascript:void(Tawk_API.toggle())'),
-    'javascript:void(Tawk_API.toggle())');
-$GLOBALS['__allow_js'] = false;
 chk('anchor #open-chat', mlsc_sanitize_link_override('#open-chat'), '#open-chat');
 chk('https url', mlsc_sanitize_link_override('https://example.com/x'), 'https://example.com/x');
 chk('site-relative /contact', mlsc_sanitize_link_override('/contact'), '/contact');
@@ -101,5 +101,20 @@ ob_start(); mlsc_settings_page(); $pg = ob_get_clean();
 chk('Custom CSS Class field present', (strpos($pg,'Custom CSS Class')!==false)?'yes':'no','yes');
 chk('field name wired', (strpos($pg,'[css_class]')!==false)?'yes':'no','yes');
 chk('override description mentions javascript', (strpos($pg,'javascript:void(SomeWidget.toggle())')!==false)?'yes':'no','yes');
+chk('link override input is type=text (browser accepts #anchor / javascript:)',
+    preg_match('/<input type="text" name="[^"]*\[link\]"/', $pg) ? 'text' : 'NO', 'text');
+chk('link override input is not type=url',
+    preg_match('/<input type="url" name="[^"]*\[link\]"/', $pg) ? 'URL' : 'none', 'none');
+
+echo "\n=== 6. SAVING AN OVERRIDE ROUND-TRIP ===\n";
+unset( $GLOBALS['__allow_js'] ); // back to the plugin default (javascript: accepted)
+$saved = mlsc_sanitize_options(array('items' => array(
+    array('channel'=>'whatsapp','value'=>'13800000000','link'=>'javascript:void(Tawk_API.toggle())'),
+    array('channel'=>'whatsapp','value'=>'13800000000','link'=>'#open-chat'),
+    array('channel'=>'custom','value'=>'https://example.com/x','link'=>'#{open-chat}'),
+)));
+chk('saving keeps a javascript: override', $saved['items'][0]['link'], 'javascript:void(Tawk_API.toggle())');
+chk('saving keeps an #anchor override', $saved['items'][1]['link'], '#open-chat');
+chk('saving keeps a link override with braces', $saved['items'][2]['link'], '#{open-chat}');
 
 echo "\nFAILURES: $fail\n";

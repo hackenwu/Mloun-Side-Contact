@@ -4,7 +4,7 @@ Tags: floating contact, side contact, sticky contact, whatsapp chat, wechat cont
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.51
+Stable tag: 1.4.53
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,12 @@ Yes. Each WhatsApp and Telegram channel has its own prefilled message field. Vis
 6. Custom QR code/image on desktop
 
 == Changelog ==
+
+= 1.4.53 =
+* Added: the frontend stylesheet is now inlined in the page head by default (minified, about 3.7 KB gzipped) instead of loading as a separate render-blocking frontend.css request. A new "Inline CSS in the page head" switch under Step 2 - Performance lets a site go back to the cacheable external file. The HTML response grows by about the size of the stylesheet it no longer requests.
+
+= 1.4.52 =
+* Fixed: "Link Override" accepts the three forms it documents again — a URL, an anchor like #open-chat, and javascript:void(SomeWidget.toggle()). The field is a plain text input again, so the browser no longer blocks saving those values. javascript: is accepted by default again (sites that want it refused can use add_filter( 'mlsc_allow_javascript_links', '__return_false' )). The Custom Link channel URL field is also a plain text input, so anchors can be typed there too.
 
 = 1.4.51 =
 * Changed: the cookie consent banner no longer reserves space at the bottom of the page. That reservation pushed the footer up and showed a blank band (or an empty stretched footer) underneath it; the banner now simply floats over the page like a normal cookie notice. The space reserved for the phone bottom contact bar is unchanged.
@@ -312,6 +318,12 @@ Tested up to WordPress 7.1.
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.4.53 =
+The plugin CSS is now inlined in the page head, removing a render-blocking request (toggle in Step 2 - Performance).
+
+= 1.4.52 =
+Link Override works with URLs, #anchors and javascript:void(...) again.
 
 = 1.4.51 =
 Cookie banner floats over the page again — no blank band and no stretched footer.

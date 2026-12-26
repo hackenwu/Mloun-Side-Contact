@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Mloun Side Contact 1.4.44\n"
+"Project-Id-Version: Mloun Side Contact 1.4.53\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone/\n"
 "POT-Creation-Date: 2026-10-25 00:00+0800\n"
 "PO-Revision-Date: 2026-10-25 00:00+0800\n"
@@ -772,6 +772,18 @@ msgstr ""
 
 #: mloun-side-contact.php
 msgid "Background Color"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Performance"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Inline CSS in the page head"
+msgstr ""
+
+#: mloun-side-contact.php
+msgid "Prints the minified stylesheet (about 3.7 KB gzipped) inside the page instead of a separate frontend.css request, so the styles cannot block the first paint. Uncheck to load the cacheable external file instead."
 msgstr ""
 
 #: mloun-side-contact.php

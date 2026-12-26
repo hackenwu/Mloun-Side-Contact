@@ -3,7 +3,7 @@
  * Plugin Name:       Mloun Side Contact – Floating Contact Buttons for online chat, WeChat & Phone
  * Plugin URI:        https://wordpress.org/plugins/mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone/
  * Description:       A fully functional side-hover slide-out plugin that supports multiple contact methods.
- * Version:           1.4.51
+ * Version:           1.4.53
  * Requires at least: 5.0
  * Requires PHP:      7.4
  * Author:            <a href="https://mloun.cn/">Mloun</a>
@@ -18,7 +18,7 @@ if ( defined( 'MLSC_VERSION' ) ) {
     return;
 }
 
-define( 'MLSC_VERSION', '1.4.51' );
+define( 'MLSC_VERSION', '1.4.53' );
 define( 'MLSC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MLSC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -333,11 +333,13 @@ function mlsc_sanitize_link_override( $raw ) {
         return $raw;
     }
 
-    // javascript: is refused by default: a stored javascript: URL is a click-to-run
-    // XSS payload for every visitor. The (rare) need to call a site widget's own JS is
-    // still supported, but has to be switched on deliberately:
-    //   add_filter( 'mlsc_allow_javascript_links', '__return_true' );
-    $allow_js = (bool) apply_filters( 'mlsc_allow_javascript_links', false );
+    // javascript: is accepted by default (restored in 1.4.52): this field is admin-only
+    // and calling a site widget's own JS is the documented use, e.g.
+    //   javascript:void(Tawk_API.toggle()).
+    // Quotes and angle brackets were stripped above, so the stored value can never break
+    // out of the href attribute. Sites that want it refused can opt out with:
+    //   add_filter( 'mlsc_allow_javascript_links', '__return_false' );
+    $allow_js = (bool) apply_filters( 'mlsc_allow_javascript_links', true );
     $schemes  = $allow_js ? 'https?|tel|mailto|sms|skype|viber|whatsapp|javascript|callto|facetime' : 'https?|tel|mailto|sms|skype|viber|whatsapp|callto|facetime';
 
     if ( preg_match( '#^(' . $schemes . '):#i', $raw ) ) {
@@ -458,6 +460,10 @@ function mlsc_get_defaults() {
         'offset'             => '0',
         'center'             => 0,
         'mobile_hide'        => 0,
+        // Inline the (minified) frontend stylesheet in the page head instead of a
+        // separate stylesheet request. The file is small (~3.6 KB gzipped), so
+        // inlining removes a render-blocking request on every cold page load.
+        'inline_css'         => 1,
         // Phone layout: 'bottom' = full-width bar pinned to the bottom edge (the
         // historical default), 'side' = keep the desktop side rail untouched.
         'mobile_layout'      => 'bottom',
@@ -912,7 +918,7 @@ function mlsc_sanitize_options( $input ) {
         $sanitized[ $key ] = $color ? $color : $defaults[ $key ];
     }
 
-    foreach ( array( 'center', 'mobile_hide', 'contact_blank', 'show_contact_text', 'tooltip_enabled' ) as $key ) {
+    foreach ( array( 'center', 'mobile_hide', 'inline_css', 'contact_blank', 'show_contact_text', 'tooltip_enabled' ) as $key ) {
         $sanitized[ $key ] = isset( $input[ $key ] ) ? 1 : 0;
     }
 
@@ -1111,6 +1117,29 @@ function mlsc_build_inline_css( $options ) {
 }
 endif;
 
+if ( ! function_exists( 'mlsc_get_inline_css' ) ) :
+/**
+ * The complete CSS the widget needs, for inlining in the page head.
+ *
+ * Reads the pre-minified stylesheet (assets/css/frontend.min.css) and appends the
+ * per-site dynamic rules. A site that has a full-page cache pays a few hundred
+ * bytes more per HTML response but removes a render-blocking request; returning
+ * '' lets the caller fall back to the normal external stylesheet.
+ */
+function mlsc_get_inline_css( $options ) {
+    $file = MLSC_PLUGIN_DIR . 'assets/css/frontend.min.css';
+    if ( ! is_readable( $file ) ) {
+        return '';
+    }
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file, not a remote request.
+    $base = (string) file_get_contents( $file );
+    if ( '' === trim( $base ) ) {
+        return '';
+    }
+    return $base . mlsc_build_inline_css( $options );
+}
+endif;
+
 if ( ! function_exists( 'mlsc_enqueue_frontend_assets' ) ) :
 function mlsc_enqueue_frontend_assets() {
     // Merge over the defaults: an option saved by an older version will be missing
@@ -1121,22 +1150,18 @@ function mlsc_enqueue_frontend_assets() {
     // load on a site that has not chosen any contact channel yet.
     if ( empty( $options['items'] ) && ! mlsc_cookie_enabled() ) return;
     
-    wp_enqueue_style( 'mlsc-frontend', MLSC_PLUGIN_URL . 'assets/css/frontend.css', array(), MLSC_VERSION );
+    // Stylesheet: inline the minified CSS in the head (default) so it cannot block
+    // the first paint; enqueue the external file when the site switched it off.
+    $inline_css = ! empty( $options['inline_css'] ) ? mlsc_get_inline_css( $options ) : '';
+    if ( '' !== $inline_css ) {
+        wp_register_style( 'mlsc-frontend', false, array(), MLSC_VERSION );
+        wp_enqueue_style( 'mlsc-frontend' );
+        wp_add_inline_style( 'mlsc-frontend', $inline_css );
+    } else {
+        wp_enqueue_style( 'mlsc-frontend', MLSC_PLUGIN_URL . 'assets/css/frontend.css', array(), MLSC_VERSION );
+        wp_add_inline_style( 'mlsc-frontend', mlsc_build_inline_css( $options ) );
+    }
     wp_enqueue_script( 'mlsc-frontend', MLSC_PLUGIN_URL . 'assets/js/frontend.js', array(), MLSC_VERSION, true );
-    
-    // Add dynamic inline styles
-    $pos = $options['position'];
-    $offset = intval( $options['offset'] );
-    $top = intval( $options['top'] );
-    $center = ! empty( $options['center'] );
-    $mobile_hide = ! empty( $options['mobile_hide'] ) ? 'mlsc-mobile-hide' : '';
-    $qr_w = intval( $options['qr_width'] );
-    $qr_h = intval( $options['qr_height'] );
-    $contact_bgcolor = ! empty( $options['contact_bgcolor'] ) ? $options['contact_bgcolor'] : '#000000';
-    $contact_hover = ! empty( $options['contact_hover'] ) ? $options['contact_hover'] : '#333333';
-    $side = 'right' === $pos ? 'right' : 'left';
-    
-    wp_add_inline_style( 'mlsc-frontend', mlsc_build_inline_css( $options ) );
 
 }
 endif;
@@ -1306,7 +1331,7 @@ function mlsc_render_channel_card( $channel_key, $index, $item = array(), $is_te
                 <?php elseif ( 'url' === $type ) : ?>
                     <div class="mlsc-field mlsc-field-full">
                         <label><?php esc_html_e( 'Link URL', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label>
-                        <input type="url" name="<?php echo esc_attr( $pre ); ?>[value]" value="<?php echo esc_attr( $item['value'] ); ?>" class="mlsc-input mlsc-value" placeholder="<?php echo esc_attr( isset( $ch['placeholder'] ) ? $ch['placeholder'] : '' ); ?>">
+                        <input type="text" name="<?php echo esc_attr( $pre ); ?>[value]" value="<?php echo esc_attr( $item['value'] ); ?>" class="mlsc-input mlsc-value" placeholder="<?php echo esc_attr( isset( $ch['placeholder'] ) ? $ch['placeholder'] : '' ); ?>">
                     </div>
                 <?php elseif ( 'qr' === $type ) : ?>
                     <?php mlsc_media_field( $pre . '[qr]', isset( $item['qr'] ) ? $item['qr'] : '', __( 'QR Code Image', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ), '' ); ?>
@@ -1392,7 +1417,7 @@ function mlsc_render_channel_card( $channel_key, $index, $item = array(), $is_te
                 <?php if ( 'action' !== $type ) : ?>
                 <div class="mlsc-field mlsc-field-full">
                     <label><?php esc_html_e( 'Link Override', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></label>
-                    <input type="url" name="<?php echo esc_attr( $pre ); ?>[link]" value="<?php echo esc_attr( $item['link'] ); ?>" class="mlsc-input mlsc-link-override" placeholder="https://">
+                    <input type="text" name="<?php echo esc_attr( $pre ); ?>[link]" value="<?php echo esc_attr( $item['link'] ); ?>" class="mlsc-input mlsc-link-override" placeholder="https:// or #open-chat">
                     <p class="description"><?php esc_html_e( 'Overrides the auto-generated link. Accepts a URL, an anchor like #open-chat, or javascript:void(SomeWidget.toggle()).', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></p>
                 </div>
                 <?php endif; ?>
@@ -1842,6 +1867,16 @@ function mlsc_settings_page() {
                     <div class="mlsc-field"><label class="mlsc-checkbox"><input type="checkbox" name="mlsc_options[contact_blank]" value="1" <?php checked( $options['contact_blank'], 1 ); ?>><span><?php esc_html_e( 'Open in New Window', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></span></label></div>
                 </div>
                 
+            </section>
+
+            <section class="mlsc-section">
+                <h2><svg class="mlsc-section-icon" width="24" height="24" viewBox="0 0 24 24" fill="#000"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg> <?php esc_html_e( 'Performance', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></h2>
+                <div class="mlsc-row">
+                    <div class="mlsc-field mlsc-field-full">
+                        <label class="mlsc-checkbox"><input type="checkbox" name="mlsc_options[inline_css]" value="1" <?php checked( ! empty( $options['inline_css'] ), true ); ?>><span><?php esc_html_e( 'Inline CSS in the page head', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></span></label>
+                        <p class="description"><?php esc_html_e( 'Prints the minified stylesheet (about 3.7 KB gzipped) inside the page instead of a separate frontend.css request, so the styles cannot block the first paint. Uncheck to load the cacheable external file instead.', 'mloun-side-contact-floating-contact-buttons-for-online-chat-wechat-phone' ); ?></p>
+                    </div>
+                </div>
             </section>
 
             <div class="mlsc-tab-actions">

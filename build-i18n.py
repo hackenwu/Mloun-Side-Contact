@@ -112,6 +112,9 @@ ZH = {
     "Medium": "中",
     "Large": "大",
     "Button Size": "按钮尺寸",
+    "Performance": "性能",
+    "Inline CSS in the page head": "将 CSS 内联到页面头部",
+    "Prints the minified stylesheet (about 3.7 KB gzipped) inside the page instead of a separate frontend.css request, so the styles cannot block the first paint. Uncheck to load the cacheable external file instead.": "把压缩后的样式表（gzip 后约 3.7 KB）直接输出在页面里，不再单独请求 frontend.css，样式不会阻塞首次渲染。取消勾选则改为加载可缓存的外部文件。",
     "Preset button and icon sizes. The icon always stays proportional to the button.":
         "预设按钮与图标尺寸，图标始终与按钮保持相同比例。",
     "Hidden until the visitor scrolls past 20% of the page, then it fades in; clicking it scrolls smoothly to the top and it hides again.":

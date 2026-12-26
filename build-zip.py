@@ -61,6 +61,16 @@ def main() -> int:
         print(f"not found: {php}")
         return 1
 
+    # Keep the inlined/minified stylesheet in sync with frontend.css before packing.
+    css_builder = here / "build-css.py"
+    if css_builder.exists():
+        import subprocess
+
+        rc = subprocess.run([sys.executable, str(css_builder)]).returncode
+        if rc != 0:
+            print("build-css.py failed; refusing to build a zip with a stale minified CSS")
+            return 1
+
     version = plugin_version(php)
     out = here.parent / f"mloun-side-contact-v{version}.zip"
     if out.exists():
